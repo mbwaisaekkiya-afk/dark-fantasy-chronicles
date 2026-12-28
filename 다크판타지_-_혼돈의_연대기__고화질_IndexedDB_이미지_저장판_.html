@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>다크판타지 - 혼돈의 연대기</title>
+  <style>
+    :root {
+      --bg-obsidian: #07070b;
+      --bg-panel: #111119;
+      --bg-card: #171722;
+      --border-gold: rgba(212, 175, 55, 0.38);
+      --gold: #e6c15c;
+      --gold-bright: #ffe699;
+      --text-main: #f5f2eb;
+      --text-muted: #a6a095;
+      --common: #9ca3af;
+      --rare: #22c55e;
+      --hero: #a855f7;
+      --mythic: #ef4444;
+      --legendary: #f59e0b;
+      --limited-grad: linear-gradient(135deg, #38bdf8 0%, #a855f7 52%, #f472b6 100%);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #24190c 0%, var(--bg-obsidian) 52%, #030306 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(10, 10, 16, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--gold-bright);
+      cursor: pointer;
+    }
+
+    .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .pill.gold { background: rgba(230, 193, 92, 0.14); border-color: var(--border-gold); color: var(--gold-bright); }
+    .pill.sync { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.45); color: #86efac; font-size: 11px; }
+    .pill.sync.warn { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.6); color: #fca5a5; }
+
+    button {
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #1d1d2b;
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    button.btn-gold { background: linear-gradient(135deg, #e5c158 0%, #997014 100%); color: #0b0803; border-color: var(--gold-bright); }
+    button.btn-limited { background: var(--limited-grad); color: #fff; border-color: #f9a8d4; text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
+    button.btn-danger { background: rgba(185, 28, 28, 0.28); border-color: rgba(248, 113, 113, 0.55); color: #fecaca; }
+    button.btn-ghost { background: rgba(255, 255, 255, 0.06); }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 14px 12px 72px; }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(22, 22, 34, 0.96) 0%, rgba(12, 12, 19, 0.98) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58);
+      margin-bottom: 14px;
+    }
+
+    .title-banner {
+      width: 100%;
+      max-height: 220px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      background: #0a0a10;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .title-banner img { width: 100%; max-height: 220px; object-fit: contain; display: block; }
+
+    .auth-box { max-width: 420px; margin: 24px auto; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #09090f;
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+
+    .menu-card {
+      text-align: left;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .menu-card.limited-btn {
+      border-color: rgba(244, 114, 182, 0.7);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.18), rgba(244, 114, 182, 0.14));
+    }
+
+    .menu-card .title { font-size: 14px; font-weight: 800; color: var(--gold-bright); }
+    .menu-card .desc { font-size: 11px; color: var(--text-muted); }
+
+    .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 640px) { .card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .game-card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .game-card.rarity-common { border-color: rgba(156, 163, 175, 0.6); }
+    .game-card.rarity-rare { border-color: rgba(34, 197, 94, 0.8); }
+    .game-card.rarity-hero { border-color: rgba(168, 85, 247, 0.85); }
+    .game-card.rarity-mythic { border-color: rgba(239, 68, 68, 0.9); }
+    .game-card.rarity-legendary { border-color: rgba(245, 158, 11, 0.98); box-shadow: 0 0 16px rgba(245, 158, 11, 0.28); }
+    .game-card.rarity-limited {
+      border: 2px solid transparent;
+      background: linear-gradient(#171722, #171722) padding-box, var(--limited-grad) border-box;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.35);
+    }
+    .game-card.rarity-boss { border-color: #e11d48; box-shadow: 0 0 18px rgba(225, 29, 72, 0.35); }
+    .game-card.rarity-enemy { border-color: #9333ea; }
+
+    .card-art-wrap {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background: #09090d;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .card-art-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+    .badge.common { background: rgba(156, 163, 175, 0.22); color: #e5e7eb; }
+    .badge.rare { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    .badge.hero { background: rgba(168, 85, 247, 0.24); color: #d8b4fe; }
+    .badge.mythic { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .badge.legendary { background: rgba(245, 158, 11, 0.28); color: #fde68a; }
+    .badge.limited { background: var(--limited-grad); color: #fff; }
+    .badge.boss { background: rgba(225, 29, 72, 0.3); color: #fda4af; }
+    .badge.enemy { background: rgba(147, 51, 234, 0.3); color: #e9d5ff; }
+
+    #summonAltar {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: radial-gradient(circle at 50% 50%, rgba(35, 24, 12, 0.97) 0%, rgba(4, 4, 8, 0.99) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      gap: 14px;
+    }
+
+    .magic-circle {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 3px dashed var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinSlow 6s linear infinite;
+      box-shadow: 0 0 36px rgba(230, 193, 92, 0.32);
+    }
+
+    .magic-circle > button { animation: spinSlowReverse 6s linear infinite; }
+
+    .altar-card-stage { width: min(74vw, 300px); aspect-ratio: 2 / 3; perspective: 1000px; }
+    .altar-card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.2, 0.85, 0.25, 1); }
+    .altar-card-inner.flipped { transform: rotateY(180deg); }
+    .altar-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 16px; overflow: hidden; border: 2px solid var(--gold); background: #0c0c14; display: flex; align-items: center; justify-content: center; }
+    .altar-face.back { background: radial-gradient(circle, #2a1d08 0%, #09090d 100%); font-size: 48px; color: var(--gold-bright); }
+    .altar-face.front { transform: rotateY(180deg); }
+    .altar-face.front img { width: 100%; height: 100%; object-fit: contain; }
+
+    .flash-overlay { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 9500; transition: opacity 0.25s ease; }
+    .screen-shake { animation: shakeHard 0.45s ease-in-out 2; }
+
+    .gacha-btn-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+    .gacha-summon-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 14px 8px; border-radius: 14px; font-weight: 800; font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+    .gacha-summon-btn .cost { font-size: 11px; font-weight: 700; opacity: 0.9; }
+    .gacha-summon-btn.btn-ten { background: linear-gradient(135deg, #a855f7 0%, #6d28d9 100%); border-color: #d8b4fe; color: #fff; }
+    .gacha-summon-btn.btn-fifty { background: linear-gradient(135deg, #f59e0b 0%, #b45309 55%, #ef4444 100%); border-color: #fde68a; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
+
+    .gacha-summary-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 10px; }
+    .gacha-result-grid-wrap { width: 100%; max-width: 920px; max-height: 60vh; overflow-y: auto; padding: 8px; border-radius: 14px; background: rgba(10,10,16,0.78); border: 1px solid rgba(212,175,55,0.3); }
+    .gacha-grid-10 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .gacha-grid-10 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .gacha-grid-50 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    @media (min-width: 640px) { .gacha-grid-50 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    @media (min-width: 900px) { .gacha-grid-50 { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+
+    .gacha-mini-card {
+      background: #141420;
+      border-radius: 10px;
+      padding: 5px;
+      border: 2px solid rgba(255,255,255,0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+      animation: gachaPopIn 0.32s ease forwards;
+    }
+    .gacha-mini-card.rarity-rare { border-color: rgba(34,197,94,0.8); }
+    .gacha-mini-card.rarity-hero { border-color: rgba(168,85,247,0.88); }
+    .gacha-mini-card.rarity-mythic { border-color: #ef4444; animation: gachaPopIn 0.32s ease forwards, pulseMythic 1.5s infinite; }
+    .gacha-mini-card.rarity-legendary { border-color: #f59e0b; animation: gachaPopIn 0.32s ease forwards, pulseLegendary 1.2s infinite; }
+    .gacha-mini-card img { width: 100%; aspect-ratio: 2 / 3; object-fit: contain; border-radius: 6px; background: #07070c; }
+    .altar-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+
+    @keyframes gachaPopIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes pulseMythic { 0%, 100% { box-shadow: 0 0 8px rgba(239,68,68,0.45); } 50% { box-shadow: 0 0 18px rgba(239,68,68,0.95); } }
+    @keyframes pulseLegendary { 0%, 100% { box-shadow: 0 0 10px rgba(245,158,11,0.6); } 50% { box-shadow: 0 0 24px rgba(253,224,71,1); } }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinSlowReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes shakeHard {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-10px, 6px); }
+      40% { transform: translate(10px, -8px); }
+      60% { transform: translate(-8px, -5px); }
+      80% { transform: translate(8px, 7px); }
+    }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 8000; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
+    .modal-box { width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto; background: #12121b; border: 1px solid var(--border-gold); border-radius: 16px; padding: 16px; }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      background: #191926;
+      color: var(--gold-bright);
+      border: 1px solid var(--gold);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .arena-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    .battle-card-slot {
+      background: #0d0d14;
+      border-radius: 12px;
+      padding: 6px;
+      border: 2px solid rgba(255,255,255,0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: center;
+      position: relative;
+      transition: transform 0.18s ease, opacity 0.25s ease;
+    }
+    .battle-card-slot.rarity-rare { border-color: rgba(34,197,94,0.85); }
+    .battle-card-slot.rarity-hero { border-color: rgba(168,85,247,0.9); }
+    .battle-card-slot.rarity-mythic { border-color: rgba(239,68,68,0.92); }
+    .battle-card-slot.rarity-legendary { border-color: rgba(245,158,11,0.98); }
+    .battle-card-slot.rarity-limited { border: 2px solid transparent; background: linear-gradient(#0d0d14, #0d0d14) padding-box, var(--limited-grad) border-box; }
+    .battle-card-slot.rarity-boss { border-color: #e11d48; }
+    .battle-card-slot.dead { opacity: 0.4; filter: grayscale(0.8); }
+    .battle-card-slot.selected { border-color: var(--gold-bright) !important; box-shadow: 0 0 18px rgba(255,230,153,0.85); transform: translateY(-4px); }
+    .battle-card-slot.targetable { border-color: #f87171 !important; cursor: crosshair; }
+    .battle-card-slot.sealed { box-shadow: 0 0 14px rgba(239,68,68,0.65); }
+    .battle-card-slot.frozen { box-shadow: 0 0 14px rgba(56,189,248,0.65); }
+    .battle-card-slot.shielded { box-shadow: 0 0 14px rgba(244,114,182,0.75); }
+    .battle-card-slot.buffed { box-shadow: 0 0 14px rgba(245,158,11,0.65); }
+    .battle-art-wrap { width: 100%; aspect-ratio: 2 / 3; background: #06060a; border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .battle-art-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .battle-status-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 16px; }
+    .status-chip { font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.2); }
+    .status-chip.seal { color: #fca5a5; border-color: #ef4444; }
+    .status-chip.freeze { color: #7dd3fc; border-color: #38bdf8; }
+    .status-chip.shield { color: #f9a8d4; border-color: #f472b6; }
+    .status-chip.buff { color: #fde68a; border-color: #f59e0b; background: rgba(180,83,9,0.35); }
+    .status-chip.dead { color: #d1d5db; border-color: #6b7280; }
+    .hp-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 4px; }
+    .hp-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #eab308); transition: width 0.25s ease; }
+    .log-box { background: #08080c; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 10px; height: 150px; overflow-y: auto; font-size: 12px; line-height: 1.5; color: #d6d3cb; }
+
+    /* 가로 스크롤 월드맵 (프리코네 스타일 노드 & 연결선) */
+    .worldmap-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .worldmap-viewport {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border-gold);
+      background: linear-gradient(135deg, #16221b 0%, #101723 52%, #1d1526 100%);
+      background-size: cover;
+      background-position: center;
+      min-height: 300px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .worldmap-canvas {
+      position: relative;
+      height: 300px;
+      min-width: 100%;
+    }
+    .worldmap-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .stage-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      z-index: 2;
+    }
+    .stage-node.locked { opacity: 0.55; filter: grayscale(0.75); }
+    .stage-node-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffe699, #b45309 70%, #271506 100%);
+      border: 3px solid #fff3c4;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7), 0 0 14px rgba(230, 193, 92, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #140c02;
+    }
+    .stage-node.cleared .stage-node-circle {
+      background: radial-gradient(circle at 35% 30%, #bbf7d0, #16a34a 70%, #052e16 100%);
+      border-color: #86efac;
+      color: #052e16;
+    }
+    .stage-node.locked .stage-node-circle {
+      background: #272734;
+      border-color: #6b7280;
+      color: #d1d5db;
+    }
+    .stage-node-label {
+      background: rgba(8, 8, 14, 0.88);
+      border: 1px solid var(--border-gold);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="flashOverlay" class="flash-overlay"></div>
+  <div id="toast"></div>
+
+  <header class="topbar">
+    <div class="brand" onclick="goScreen('lobby')">⚔️ 다크판타지 - 혼돈의 연대기</div>
+    <div class="hud-group">
+      <span class="pill sync" id="syncStatus">💎 IndexedDB 확인 중...</span>
+      <span class="pill" id="hudUser">게스트</span>
+      <span class="pill gold" id="hudCoins">0 코인</span>
+      <span class="pill hidden" id="hudEventCurrency" style="background:rgba(244,114,182,0.18); border-color:rgba(244,114,182,0.5); color:#f9a8d4;"></span>
+      <button class="btn-ghost hidden" id="btnHeaderImg" onclick="openCustomImageModal()">🖼️ 이미지 등록</button>
+      <button class="btn-ghost hidden" id="btnLogout" onclick="logout()">로그아웃</button>
+    </div>
+  </header>
+
+  <!-- 로그인 / 회원가입 -->
+  <main class="container" id="authScreen">
+    <div class="panel auth-box">
+      <div class="title-banner" id="authTitleBanner"></div>
+      <h2 style="margin:0 0 6px; color:var(--gold-bright);">다크판타지 - 혼돈의 연대기</h2>
+      <p style="margin:0 0 14px; font-size:12px; color:var(--text-muted);">
+        아이디·비밀번호(한글/영문 모두 가능)로 바로 시작하세요. 모든 데이터와 고화질 이미지는 이 기기에 대용량으로 자동 저장됩니다.
+      </p>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <button id="modeLoginBtn" class="btn-gold" style="flex:1;" onclick="setAuthMode('login')">로그인</button>
+        <button id="modeSignupBtn" class="btn-ghost" style="flex:1;" onclick="setAuthMode('signup')">회원가입</button>
+      </div>
+      <div class="field">
+        <label for="authId">아이디</label>
+        <input id="authId" type="text" placeholder="아이디 입력" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label for="authPw">비밀번호 (한글/영문 가능)</label>
+        <input id="authPw" type="text" inputmode="text" lang="ko" placeholder="비밀번호 입력" autocomplete="off" />
+      </div>
+      <div class="field hidden" id="authClassField">
+        <label>시작 클래스 선택 (선택한 클래스 카드 1장 + 3,000 코인 지급)</label>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="pickClassSwordsman" class="btn-gold" style="flex:1;" onclick="selectStartClass('swordsman')">⚔️ 검사</button>
+          <button type="button" id="pickClassMage" class="btn-ghost" style="flex:1;" onclick="selectStartClass('mage')">🔮 마법사</button>
+        </div>
+      </div>
+      <button id="authSubmitBtn" class="btn-gold" style="width:100%;" onclick="submitAuth()">로그인</button>
+      <div id="authMsg" style="margin-top:10px; font-size:12px; color:#fca5a5;"></div>
+    </div>
+  </main>
+
+  <!-- 로비 -->
+  <main class="container hidden" id="lobbyScreen">
+    <div class="panel">
+      <div class="title-banner" id="lobbyTitleBanner"></div>
+      <h2 style="margin:0; color:var(--gold-bright);">다크판타지 - 혼돈의 연대기</h2>
+      <div style="font-size:12px; color:var(--text-muted); margin-top:3px;" id="lobbySub"></div>
+
+      <div class="menu-grid">
+        <button class="menu-card" onclick="goScreen('gacha')">
+          <span class="title">🔮 고급뽑기 / 단독뽑기</span>
+          <span class="desc">고급 1,000코인 · 픽업 확률 UP</span>
+        </button>
+        <button class="menu-card" onclick="goScreen('levelup')">
+          <span class="title">⬆️ 레벨업 · 진화</span>
+          <span class="desc">Lv.50 진화 · +1/+10Lv</span>
+        </button>
+        <button class="menu-card" onclick="goScreen('fusion')">
+          <span class="title">🔥 퓨전 (네팔람)</span>
+          <span class="desc">아기천사+아기악마 Lv.20</span>
+        </button>
+        <button class="menu-card" onclick="goScreen('deck')">
+          <span class="title">🃏 7:7 덱 편성</span>
+          <span class="desc">중복 편성 불가</span>
+        </button>
+        <button class="menu-card" onclick="goScreen('battle')">
+          <span class="title">⚔️ 3:3 배틀</span>
+          <span class="desc">예비 자동 교체</span>
+        </button>
+        <button class="menu-card limited-btn" onclick="goScreen('friendly')">
+          <span class="title">🤝 친구 친선전</span>
+          <span class="desc">6자리 방 번호 · 보상/약탈 없음</span>
+        </button>
+        <button class="menu-card" onclick="goScreen('story')">
+          <span class="title">📖 스토리 모드</span>
+          <span class="desc">순차 클리어 (1-1 → 1-2...)</span>
+        </button>
+        <button class="menu-card" onclick="goScreen('boss')">
+          <span class="title">💀 보스전</span>
+          <span class="desc">3대 보스 도전</span>
+        </button>
+        <button class="menu-card limited-btn" onclick="goScreen('event')">
+          <span class="title">🌌 이벤트 스테이지</span>
+          <span class="desc">탄생 & 커스텀 이벤트</span>
+        </button>
+        <button class="menu-card" onclick="goScreen('code')">
+          <span class="title">🎟️ 코드 입력</span>
+          <span class="desc">보상 쿠폰 사용</span>
+        </button>
+        <button class="menu-card" onclick="goScreen('collection')">
+          <span class="title">📖 카드 도감</span>
+          <span class="desc">전체 카드 확대 보기</span>
+        </button>
+        <button class="menu-card hidden" id="btnAdminCharMenu" onclick="goScreen('adminChar')" style="border-color:rgba(168,85,247,0.75);">
+          <span class="title">👑 커스텀 캐릭터 제작</span>
+          <span class="desc">관리자 전용 (유형/대상 세분화)</span>
+        </button>
+        <button class="menu-card hidden" id="btnAdminMonsterMenu" onclick="goScreen('adminMonster')" style="border-color:rgba(239,68,68,0.75);">
+          <span class="title">👹 커스텀 몬스터 제작</span>
+          <span class="desc">관리자 전용 (봉인/범위 세분화)</span>
+        </button>
+        <button class="menu-card hidden" id="btnAdminStageMenu" onclick="goScreen('adminStage')" style="border-color:rgba(56,189,248,0.75);">
+          <span class="title">🗺️ 스테이지 설정 모드</span>
+          <span class="desc">스토리/이벤트 · 선공/보상</span>
+        </button>
+        <button class="menu-card hidden" id="btnAdminCurrencyMenu" onclick="goScreen('adminCurrency')" style="border-color:rgba(244,114,182,0.75);">
+          <span class="title">💎 이벤트 화폐 관리</span>
+          <span class="desc">이름·이미지·삭제</span>
+        </button>
+        <button class="menu-card hidden" id="btnAdminSoloMenu" onclick="goScreen('adminSolo')" style="border-color:rgba(250,204,21,0.75);">
+          <span class="title">🌟 단독뽑기 픽업 설정</span>
+          <span class="desc">관리자 전용 (확률 50% 픽업)</span>
+        </button>
+        <button class="menu-card hidden" id="btnAdminCodeMenu" onclick="goScreen('adminCode')">
+          <span class="title">🛠️ 코드 만들기</span>
+          <span class="desc">관리자 전용</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 10px; color:var(--gold-bright);">대표 카드 쇼케이스</h3>
+      <div class="card-grid" id="lobbyShowcase"></div>
+    </div>
+  </main>
+
+  <!-- 가챠 -->
+  <main class="container hidden" id="gachaScreen">
+    <div class="panel" style="text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+        <span class="pill gold" id="gachaBannerPill">고급뽑기 · 1회 1,000 코인</span>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center; margin-bottom:12px;">
+        <button id="tabGachaHigh" class="btn-gold" onclick="setGachaTab('high')">🔮 고급뽑기</button>
+        <button id="tabGachaSolo" class="btn-ghost" onclick="setGachaTab('solo')">🌟 단독뽑기 (픽업)</button>
+      </div>
+      <h2 style="margin:0 0 6px; color:var(--gold-bright);" id="gachaTitle">심연의 고급뽑기</h2>
+      <p style="margin:0 0 12px; font-size:12px; color:var(--text-muted);" id="gachaDesc">
+        레어 72% · 영웅 23% · 신화 4.5% · 전설 0.5%
+      </p>
+      <div class="magic-circle" style="margin:14px auto;">
+        <button class="btn-gold" style="padding:18px 22px; border-radius:999px; font-size:15px;" onclick="startGachaSummon(1)">
+          소환 제단<br/><span style="font-size:11px;">TOUCH</span>
+        </button>
+      </div>
+      <div class="gacha-btn-bar" id="gachaBtnBar"></div>
+      <div id="gachaRecent" style="margin-top:12px; font-size:12px; color:var(--text-muted);"></div>
+    </div>
+  </main>
+
+  <!-- 레벨업 -->
+  <main class="container hidden" id="levelupScreen">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+        <h2 style="margin:0; color:var(--gold-bright);">레벨업 · 진화</h2>
+        <span class="pill">최대 Lv.50</span>
+      </div>
+      <div class="card-grid" id="levelupGrid"></div>
+    </div>
+  </main>
+
+  <!-- 퓨전 -->
+  <main class="container hidden" id="fusionScreen">
+    <div class="panel" style="text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+        <h2 style="margin:0; color:var(--gold-bright);">퓨전 제단</h2>
+        <span class="pill">네팔람 전용</span>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted);"><strong>아기천사 Lv.20+</strong> + <strong>아기악마 Lv.20+</strong> → <strong>네팔람 (신화)</strong></p>
+      <div id="fusionStatus" class="pill gold" style="margin:10px auto;">확인 중...</div>
+      <div><button class="btn-gold" id="btnFusionExec" onclick="executeFusion()">🔥 네팔람 퓨전 실행</button></div>
+    </div>
+  </main>
+
+  <!-- 덱 편성 -->
+  <main class="container hidden" id="deckScreen">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+        <h2 style="margin:0; color:var(--gold-bright);">7:7 덱 편성 (중복 불가)</h2>
+        <span class="pill gold" id="deckCountPill">0 / 7</span>
+      </div>
+      <div id="deckSlots" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;"></div>
+      <div class="card-grid" id="deckPoolGrid"></div>
+    </div>
+  </main>
+
+  <!-- 배틀 -->
+  <main class="container hidden" id="battleScreen">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+          <button class="btn-danger" onclick="retreatBattle()">🏳️ 후퇴하기</button>
+        </div>
+        <h2 style="margin:0; color:var(--gold-bright);">3:3 턴제 배틀</h2>
+        <span class="pill" id="battleTurnPill">대기 중</span>
+      </div>
+      <div id="battleLobbyBox" style="text-align:center; padding:16px;">
+        <p style="color:var(--text-muted); font-size:13px;">덱에 최소 3장 이상 편성하세요.</p>
+        <button class="btn-gold" onclick="startMatchmaking('normal')">⚔️ 배틀 시작</button>
+      </div>
+      <div id="battleArenaBox" class="hidden">
+        <div style="font-size:12px; color:#fca5a5; font-weight:700;">상대 필드 (예비: <span id="enemyReserveCount">0</span>)</div>
+        <div class="arena-row" id="enemyFieldRow"></div>
+        <div id="battleActionHint" style="text-align:center; font-size:12px; color:var(--gold-bright); margin:6px 0 4px;">내 필드의 카드를 선택하세요.</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:8px 0;">
+          <button class="btn-gold" id="btnAttackTurn" onclick="selectBattleAction('attack')" disabled>⚔️ 일반 공격</button>
+          <button class="btn-limited" id="btnSkillTurn" onclick="selectBattleAction('skill')" disabled>✨ 스킬 사용</button>
+          <button class="btn-ghost" onclick="endPlayerTurn()">⏭️ 턴 종료</button>
+        </div>
+        <div style="font-size:12px; color:#86efac; font-weight:700;">내 필드 (예비: <span id="playerReserveCount">0</span>)</div>
+        <div class="arena-row" id="playerFieldRow"></div>
+        <div class="log-box" id="battleLog"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 보스전 -->
+  <main class="container hidden" id="bossScreen">
+    <div class="panel" style="text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+        <span class="badge boss">BOSS RAID</span>
+      </div>
+      <h2 style="margin:0 0 6px; color:#fda4af;">💀 보스전</h2>
+      <div class="card-grid" style="max-width:760px; margin:0 auto; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));" id="bossSelectGrid"></div>
+    </div>
+  </main>
+
+  <!-- 탄생 이벤트 -->
+  <main class="container hidden" id="eventScreen">
+    <div class="panel" style="text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+        <span class="badge limited">EVENT</span>
+      </div>
+      <h2 style="margin:0 0 8px; color:#f9a8d4;">🌌 탄생 이벤트 스테이지</h2>
+      <div class="card-grid" style="max-width:420px; margin:0 auto 14px; grid-template-columns:repeat(2,1fr);" id="eventPreviewGrid"></div>
+      <button class="btn-limited" onclick="startMatchmaking('event')">🔥 탄생 이벤트 도전 (보상: 리미티드 우노)</button>
+      <div id="customEventStageList" style="margin-top:16px; display:flex; flex-direction:column; gap:10px; text-align:left;"></div>
+    </div>
+  </main>
+
+  <!-- 친구 친선전 -->
+  <main class="container hidden" id="friendlyScreen">
+    <div class="panel" style="max-width:520px; margin:0 auto; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+        <span class="badge limited">FRIENDLY</span>
+      </div>
+      <h2 style="margin:0 0 8px; color:#f9a8d4;">🤝 친구 친선전</h2>
+      <p style="font-size:12px; color:var(--text-muted); margin:0 0 14px; line-height:1.6;">
+        골드/보상 변동 없이 6자리 방 번호로 친구와 편하게 3:3 대결하세요!
+      </p>
+      <button class="btn-limited" style="width:100%; margin-bottom:12px;" onclick="createFriendlyRoomLocal()">🏠 6자리 방 만들기</button>
+      <div id="friendlyRoomBadge" class="pill gold hidden" style="width:100%; justify-content:center; font-size:15px; margin-bottom:12px;"></div>
+      <div class="field" style="text-align:left;">
+        <label for="friendlyJoinInput">방 번호 입력 (6자리)</label>
+        <input id="friendlyJoinInput" type="text" maxlength="6" placeholder="예: A7K92M" style="text-transform:uppercase;" />
+      </div>
+      <button class="btn-gold" style="width:100%;" onclick="joinFriendlyRoomLocal()">🚪 방 번호로 친선전 시작</button>
+    </div>
+  </main>
+
+  <!-- 스토리 모드 -->
+  <main class="container hidden" id="storyScreen">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+        <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+        <h2 style="margin:0; color:var(--gold-bright);" id="storyMapTitle">📖 스토리 월드맵</h2>
+        <span class="pill gold">옆으로 스와이프 👉</span>
+      </div>
+      <div class="worldmap-tabs" id="storyMapTabs"></div>
+      <div class="worldmap-viewport" id="storyWorldmapViewport">
+        <div class="worldmap-canvas" id="storyWorldmapCanvas"></div>
+      </div>
+      <div id="storyStageList" style="display:flex; flex-direction:column; gap:8px; margin-top:12px;"></div>
+    </div>
+  </main>
+
+  <!-- 도감 -->
+  <main class="container hidden" id="collectionScreen">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+        <h2 style="margin:0; color:var(--gold-bright);">카드 도감</h2>
+      </div>
+      <div class="card-grid" id="collectionGrid"></div>
+    </div>
+  </main>
+
+  <!-- 코드 입력 -->
+  <main class="container hidden" id="codeScreen">
+    <div class="panel" style="max-width:460px; margin:0 auto;">
+      <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+      <h2 style="margin:12px 0 6px; color:var(--gold-bright);">쿠폰 코드 입력</h2>
+      <div class="field">
+        <label for="redeemCodeInput">코드 입력</label>
+        <input id="redeemCodeInput" type="text" placeholder="예: CHRONICLE" />
+      </div>
+      <button class="btn-gold" style="width:100%;" onclick="redeemCode()">코드 사용하기</button>
+      <div id="redeemResult" style="margin-top:10px; font-size:13px;"></div>
+    </div>
+  </main>
+
+  <!-- 관리자 코드 만들기 -->
+  <main class="container hidden" id="adminCodeScreen">
+    <div class="panel" style="max-width:560px; margin:0 auto;">
+      <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+      <h2 style="margin:12px 0 10px; color:var(--gold-bright);">🛠️ 관리자 전용: 코드 만들기</h2>
+      <div class="field"><label for="newCodeName">코드명</label><input id="newCodeName" type="text" placeholder="예: VIP10000" /></div>
+      <div class="field"><label for="newCodeCoins">지급 코인</label><input id="newCodeCoins" type="number" value="10000" min="0" /></div>
+      <div class="field"><label for="newCodeCard">지급 카드 (선택)</label><select id="newCodeCard"></select></div>
+      <button class="btn-gold" onclick="createAdminCode()">코드 생성</button>
+      <div id="adminCodeList" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </main>
+
+  <!-- 관리자 커스텀 캐릭터 제작 -->
+  <main class="container hidden" id="adminCharScreen">
+    <div class="panel" style="max-width:680px; margin:0 auto;">
+      <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+      <h2 style="margin:12px 0 10px; color:#d8b4fe;">👑 관리자 커스텀 캐릭터 제작</h2>
+      <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;">
+        <div class="field"><label>캐릭터 이름</label><input id="cCharName" type="text" placeholder="예: 불멸의 심판자" /></div>
+        <div class="field">
+          <label>등급</label>
+          <select id="cCharRarity">
+            <option value="common">클래스 (Class)</option>
+            <option value="rare">레어 (Rare)</option>
+            <option value="hero">에픽/영웅 (Epic)</option>
+            <option value="mythic">신화 (Mythic)</option>
+            <option value="legendary">전설 (Legendary)</option>
+            <option value="limited">리미티드 (Limited)</option>
+          </select>
+        </div>
+        <div class="field"><label>기본 HP</label><input id="cCharHp" type="number" value="600" min="1" /></div>
+        <div class="field"><label>기본 ATK</label><input id="cCharAtk" type="number" value="250" min="0" /></div>
+        <div class="field"><label>스킬 이름</label><input id="cCharSkillName" type="text" placeholder="예: 혼돈의 낙뢰" /></div>
+        <div class="field">
+          <label>캐릭터 유형</label>
+          <select id="cCharType" onchange="updateCharTargetOptions()">
+            <option value="aoe">범위 (AoE)</option>
+            <option value="heal">힐러 (회복)</option>
+            <option value="seal">봉인 (행동불가)</option>
+            <option value="buff">버프 (공격력 증폭)</option>
+          </select>
+        </div>
+        <div class="field"><label>세부 대상 설정</label><select id="cCharTarget"></select></div>
+        <div class="field"><label>수치 / 턴</label><input id="cCharValue" type="number" value="200" min="1" /></div>
+      </div>
+      <div class="field"><label>이미지 (원본 고화질 저장)</label><input id="cCharImg" type="file" accept="image/*" onchange="onPickTempImg('char', this)" /></div>
+      <button class="btn-gold" style="width:100%;" onclick="createCustomCharacter()">✨ 커스텀 캐릭터 생성</button>
+      <div id="customCharList" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </main>
+
+  <!-- 관리자 커스텀 몬스터 제작 -->
+  <main class="container hidden" id="adminMonsterScreen">
+    <div class="panel" style="max-width:680px; margin:0 auto;">
+      <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+      <h2 style="margin:12px 0 10px; color:#fda4af;">👹 관리자 커스텀 몬스터 제작</h2>
+      <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;">
+        <div class="field"><label>몬스터 이름</label><input id="cMonName" type="text" placeholder="예: 봉인의 사신" /></div>
+        <div class="field"><label>HP</label><input id="cMonHp" type="number" value="800" min="1" /></div>
+        <div class="field"><label>ATK</label><input id="cMonAtk" type="number" value="200" min="0" /></div>
+        <div class="field"><label>스킬 이름</label><input id="cMonSkillName" type="text" placeholder="예: 어둠의 사슬" /></div>
+        <div class="field">
+          <label>몬스터 유형</label>
+          <select id="cMonType" onchange="updateMonsterTargetOptions()">
+            <option value="aoe">범위 공격</option>
+            <option value="seal">봉인</option>
+            <option value="heal">힐러</option>
+            <option value="buff">버프</option>
+          </select>
+        </div>
+        <div class="field"><label>구체적인 상대</label><select id="cMonTarget"></select></div>
+        <div class="field"><label>수치 / 턴</label><input id="cMonValue" type="number" value="2" min="1" /></div>
+      </div>
+      <div class="field"><label>이미지 (원본 고화질 저장)</label><input id="cMonImg" type="file" accept="image/*" onchange="onPickTempImg('monster', this)" /></div>
+      <button class="btn-danger" style="width:100%;" onclick="createCustomMonster()">👹 커스텀 몬스터 생성</button>
+      <div id="customMonsterList" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </main>
+
+  <!-- 관리자 스테이지 설정 모드 -->
+  <main class="container hidden" id="adminStageScreen">
+    <div class="panel" style="max-width:720px; margin:0 auto;">
+      <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+      <h2 style="margin:12px 0 10px; color:#7dd3fc;">🗺️ 관리자 스테이지 설정 모드</h2>
+      <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;">
+        <div class="field"><label>맵 번호 (예: 1, 2, 3)</label><input id="stMapNum" type="number" value="1" min="1" /></div>
+        <div class="field"><label>스테이지 번호 (예: 1, 2, 3)</label><input id="stStageNum" type="number" value="1" min="1" /></div>
+        <div class="field"><label>스테이지 이름</label><input id="stName" type="text" placeholder="예: 혼돈의 시작" /></div>
+        <div class="field">
+          <label>모드 구분</label>
+          <select id="stMode">
+            <option value="story">스토리 (맵-스테이지 직접 설정)</option>
+            <option value="event">이벤트</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>선공 (턴 시작)</label>
+          <select id="stFirstTurn">
+            <option value="player">플레이어 먼저</option>
+            <option value="enemy">적 먼저</option>
+          </select>
+        </div>
+        <div class="field"><label>보상 코인</label><input id="stRewardCoins" type="number" value="3000" min="0" /></div>
+        <div class="field"><label>보상 이벤트 화폐</label><input id="stRewardEvent" type="number" value="0" min="0" /></div>
+        <div class="field"><label>보상 카드 (선택)</label><select id="stRewardCard"></select></div>
+      </div>
+      <div class="field">
+        <label>적 편성 (최소 3마리 ~ 최대 7마리 선택)</label>
+        <div id="stMonsterPickGrid" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        <div id="stPickedList" style="margin-top:8px; font-size:12px; color:var(--gold-bright);"></div>
+      </div>
+      <button class="btn-gold" style="width:100%;" onclick="createCustomStage()">💾 스테이지 저장</button>
+      <div id="adminStageList" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </main>
+
+  <!-- 관리자 단독뽑기 픽업 캐릭터 관리 -->
+  <main class="container hidden" id="adminSoloScreen">
+    <div class="panel" style="max-width:720px; margin:0 auto;">
+      <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+      <h2 style="margin:12px 0 6px; color:#fde047;">🌟 단독뽑기 픽업 캐릭터 관리</h2>
+      <p style="font-size:12px; color:var(--text-muted); margin:0 0 12px;">
+        선택한 캐릭터는 단독뽑기에서 <strong>50% 확률로 픽업(확률 UP)</strong>되어 등장하고, 나머지 <strong>50%는 다른 카드들</strong>이 나옵니다!
+      </p>
+      <div id="soloPoolGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:8px;"></div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn-danger" style="flex:1;" onclick="clearSoloPool()">선택 전체 해제</button>
+        <button class="btn-gold" style="flex:1;" onclick="saveSoloPool()">💾 픽업 저장</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 관리자 이벤트 화폐 관리 -->
+  <main class="container hidden" id="adminCurrencyScreen">
+    <div class="panel" style="max-width:540px; margin:0 auto;">
+      <button class="btn-ghost" onclick="goScreen('lobby')">← 로비</button>
+      <h2 style="margin:12px 0 10px; color:#f9a8d4;">💎 이벤트 화폐 관리</h2>
+      <div class="field"><label>이벤트 화폐 이름</label><input id="evCurrName" type="text" placeholder="예: 혼돈의 조각" /></div>
+      <div class="field"><label>단독뽑기 1회 소모량</label><input id="evCurrCost" type="number" value="10" min="1" /></div>
+      <div class="field"><label>화폐 이미지 (원본 고화질 저장)</label><input id="evCurrImg" type="file" accept="image/*" onchange="onPickTempImg('currency', this)" /></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-gold" style="flex:1;" onclick="saveEventCurrency()">저장하기</button>
+        <button class="btn-danger" style="flex:1;" onclick="deleteEventCurrency()">이벤트 종료 (삭제)</button>
+      </div>
+      <div id="evCurrPreview" style="margin-top:14px; text-align:center;"></div>
+    </div>
+  </main>
+
+  <!-- 풀스크린 소환 제단 -->
+  <div id="summonAltar" class="hidden">
+    <div id="altarStageText" style="font-size:15px; font-weight:800; color:var(--gold-bright);">소환진 가동 중...</div>
+    <div id="altarSummaryBar" class="gacha-summary-bar hidden"></div>
+    <div class="altar-card-stage" id="altarSingleStage">
+      <div class="altar-card-inner" id="altarCardInner">
+        <div class="altar-face back">✦</div>
+        <div class="altar-face front" id="altarFront"></div>
+      </div>
+    </div>
+    <div id="altarMultiStage" class="gacha-result-grid-wrap hidden"></div>
+    <div id="altarRewardText" style="font-size:13px; color:var(--text-main); text-align:center;"></div>
+    <div class="altar-actions">
+      <button class="btn-limited hidden" id="btnResummonAltar" onclick="resummonLastGacha()">🔄 다시 뽑기</button>
+      <button class="btn-gold hidden" id="btnCloseAltar" onclick="closeSummonAltar()">확인 (닫기)</button>
+    </div>
+  </div>
+
+  <!-- 이미지 등록 모달 (IndexedDB 대용량 원본 고화질) -->
+  <div id="customImgModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3 style="margin:0; color:var(--gold-bright);">🖼️ 이미지 등록 (원본 고화질 · IndexedDB 대용량 저장)</h3>
+        <button class="btn-ghost" onclick="closeCustomImageModal()">닫기</button>
+      </div>
+      <div id="imgStorageInfo" style="font-size:11px; color:#86efac; margin-bottom:10px;">
+        원본 화질 그대로 수백 장 저장 가능 (브라우저 IndexedDB 사용)
+      </div>
+      <div id="customImgList" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:8px;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+        <button class="btn-danger" onclick="clearAllCustomImages()">전체 초기화</button>
+        <button class="btn-gold" onclick="closeCustomImageModal()">완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 확대 모달 -->
+  <div id="inspectModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeInspectModal()">
+    <div class="modal-box" style="max-width:420px; text-align:center;">
+      <div id="inspectContent"></div>
+      <button class="btn-ghost" style="margin-top:12px; width:100%;" onclick="closeInspectModal()">닫기</button>
+    </div>
+  </div>
+
+  <!-- 전투 결과 모달 -->
+  <div id="battleResultModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:380px; text-align:center;">
+      <h2 id="battleResultTitle" style="margin:0 0 8px; color:var(--gold-bright);">전투 결과</h2>
+      <p id="battleResultDesc" style="font-size:13px; color:var(--text-main); margin:0 0 16px; line-height:1.6;"></p>
+      <button class="btn-gold" style="width:100%; padding:12px; font-size:15px;" onclick="finishBattleToLobby()">🏠 로비로 가기</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_USERS_KEY = 'dfc_gh_users_v1';
+    const STORAGE_CODES_KEY = 'dfc_gh_codes_v1';
+    const STORAGE_IMGS_KEY = 'dfc_gh_imgs_v1';
+    const STORAGE_CUSTOM_CHARS_KEY = 'dfc_gh_custom_chars_v1';
+    const STORAGE_CUSTOM_MONS_KEY = 'dfc_gh_custom_mons_v1';
+    const STORAGE_STAGES_KEY = 'dfc_gh_stages_v1';
+    const STORAGE_EV_CURR_KEY = 'dfc_gh_ev_curr_v1';
+    const STORAGE_SOLO_POOL_KEY = 'dfc_gh_solo_pool_v1';
+    const STORAGE_ADMIN_DECK_KEY = 'dfc_gh_admin_deck_v1';
+    const MAX_LV = 50;
+
+    /* =========================================================================
+       IndexedDB 대용량 고화질 이미지 저장소 (저장 검증 & 실패 알림 포함)
+       ========================================================================= */
+    const IDB_NAME = 'dfc_highres_images_db';
+    const IDB_STORE = 'images';
+    let idbInstance = null;
+    let idbReady = false;
+
+    function setSyncPill(text, isWarn = false) {
+      const el = document.getElementById('syncStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.toggle('warn', isWarn);
+    }
+
+    function formatBytes(chars) {
+      const approxBytes = Math.round((chars || 0) * 0.75);
+      if (approxBytes < 1024 * 1024) return `${(approxBytes / 1024).toFixed(1)} KB`;
+      return `${(approxBytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function openImageDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('이 브라우저는 IndexedDB를 지원하지 않습니다.'));
+          return;
+        }
+        if (idbInstance) { resolve(idbInstance); return; }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = (e) => {
+          idbInstance = e.target.result;
+          idbReady = true;
+          resolve(idbInstance);
+        };
+        req.onerror = () => reject(req.error || new Error('IndexedDB 열기 실패'));
+        req.onblocked = () => reject(new Error('다른 탭에서 DB가 잠겨 있습니다.'));
+      });
+    }
+
+    async function idbPutImage(key, dataUrl) {
+      const db = await openImageDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(dataUrl, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error('저장 실패'));
+        tx.onabort = () => reject(tx.error || new Error('저장 중단'));
+      });
+      const verified = await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      if (!verified) throw new Error('저장 검증 실패 (시크릿 모드/용량 제한 확인)');
+    }
+
+    async function idbDeleteImage(key) {
+      const db = await openImageDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error('삭제 실패'));
+      });
+    }
+
+    async function idbClearImages() {
+      const db = await openImageDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error('초기화 실패'));
+      });
+    }
+
+    async function idbLoadAllImages() {
+      const db = await openImageDB();
+      const result = {};
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const store = tx.objectStore(IDB_STORE);
+        const req = store.openCursor();
+        req.onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            result[cursor.key] = cursor.value;
+            cursor.continue();
+          } else {
+            resolve();
+          }
+        };
+        req.onerror = () => reject(req.error || new Error('불러오기 실패'));
+      });
+      return result;
+    }
+
+    async function initImagesFromIDB() {
+      try {
+        const fromIdb = await idbLoadAllImages();
+        customImgs = { ...fromIdb };
+
+        try {
+          const legacy = JSON.parse(localStorage.getItem(STORAGE_IMGS_KEY) || '{}');
+          const legacyKeys = Object.keys(legacy);
+          if (legacyKeys.length > 0) {
+            for (const k of legacyKeys) {
+              if (!customImgs[k]) {
+                customImgs[k] = legacy[k];
+                await idbPutImage(k, legacy[k]);
+              }
+            }
+            localStorage.removeItem(STORAGE_IMGS_KEY);
+          }
+        } catch (_) {}
+
+        const count = Object.keys(customImgs).length;
+        setSyncPill(`💎 IndexedDB 저장됨 (${count}장)`, false);
+        renderTitleBanners();
+        const modal = document.getElementById('customImgModal');
+        if (modal && !modal.classList.contains('hidden')) openCustomImageModal();
+      } catch (err) {
+        console.error('IndexedDB 초기화 실패:', err);
+        idbReady = false;
+        setSyncPill('⚠️ IndexedDB 저장 불가', true);
+        showToast('저장소 접근 불가: ' + (err.message || '일반 브라우저에서 열어주세요.'));
+      }
+    }
+
+    const CARDS_DB = {
+      swordsman: { id: 'swordsman', name: '일반 검사', rarity: 'rare', isClass: true, evoTo: 'swordsman_evo', baseHp: 100, baseAtk: 30, skill: '기본 베기', skillDesc: '단단한 검으로 적을 벤다.', url: 'https://i.postimg.cc/d7y0HDxT/A4C1E4D1-B512-4126-85B6-B7D951443F39.png' },
+      swordsman_evo: { id: 'swordsman_evo', name: '진화형 검사', rarity: 'hero', isClass: true, isEvo: true, baseHp: 250, baseAtk: 120, skill: '검기 폭풍', skillDesc: '강화된 검기로 적에게 큰 피해.', url: 'https://i.postimg.cc/mtp2T7v0/977DB364-754E-47EA-BA82-884C1B575506.png' },
+      mage: { id: 'mage', name: '일반 마법사', rarity: 'rare', isClass: true, evoTo: 'mage_evo', baseHp: 70, baseAtk: 80, skill: '마력탄', skillDesc: '마력의 탄환으로 공격한다.', url: 'https://i.postimg.cc/qzDMp2PP/944DCFD0-B56B-4805-AA7C-C9A5E8F3DDE2.png' },
+      mage_evo: { id: 'mage_evo', name: '진화형 마법사', rarity: 'hero', isClass: true, isEvo: true, baseHp: 400, baseAtk: 350, skill: '성운 파동', skillDesc: '심연의 마력으로 강력한 피해.', url: 'https://i.postimg.cc/ykpY70M2/7E8B86A3-3E83-409B-8BCD-AE919FE59668.png' },
+      pirate: { id: 'pirate', name: '해적', rarity: 'hero', baseHp: 180, baseAtk: 200, skill: '약탈 일격', skillDesc: '기습 공격으로 치명타를 노린다.', url: 'https://i.postimg.cc/2V98CnsM/600AC41C-3076-44BB-87F8-5E2A2B9F438E.png' },
+      angel: { id: 'angel', name: '아기천사', rarity: 'rare', baseHp: 250, baseAtk: 0, skill: '천상의 치유', skillDesc: '힐 전용. 아군 전체 HP를 100% 회복한다.', url: 'https://i.postimg.cc/BtQ0tXBJ/8EFC9F07-BA63-43DB-82D2-B21EEA3B3AED.png' },
+      demon: { id: 'demon', name: '아기악마', rarity: 'rare', baseHp: 220, baseAtk: 200, skill: '공격력 증폭', skillDesc: '아군 전체 공격력 +50% 증폭.', url: 'https://i.postimg.cc/HVr14RN6/3775324A-61F9-41C5-B4B7-EA48C619D8BA.png' },
+      nephalem: { id: 'nephalem', name: '네팔람', rarity: 'mythic', fusionOnly: true, baseHp: 700, baseAtk: 800, skill: '생명과 파멸', skillDesc: '아군 전체 HP 회복 +50% 및 대상에게 강력한 공격.', url: 'https://i.postimg.cc/mtKfdVfc/4D3AEC83-F90C-4B2E-AD9C-B02EC1D2B869.png' },
+      phoenix: { id: 'phoenix', name: '피닉스', rarity: 'mythic', baseHp: 1000, baseAtk: 900, skill: '불멸의 업화', skillDesc: '아군 전체 공격력 증폭 +80% 화염 버프.', url: 'https://i.postimg.cc/5HVcJ0t9/5388151B-3D2D-45E1-9427-1765BB286336.png' },
+      frost_witch: { id: 'frost_witch', name: '빙설마녀', rarity: 'hero', baseHp: 400, baseAtk: 200, skill: '절대영도', skillDesc: '상대의 카드 중 한 카드를 얼려버려 1턴 동안 사용 불가.', url: 'https://i.postimg.cc/hzDHJ5xN/06BBC15C-5780-4B56-BA58-A85A0E506111.png' },
+      archer: { id: 'archer', name: '엘프아처', rarity: 'rare', baseHp: 250, baseAtk: 170, skill: '엘프의 가호', skillDesc: '원거리 공격. 스스로만 힐 가능 (HP 50% 회복).', url: 'https://i.postimg.cc/gnCQyJ8H/9C8C6949-5CBC-4B1E-A15D-3BE4CCB2F878.png' },
+      shadow_hunter: { id: 'shadow_hunter', name: '그림자 사냥꾼', rarity: 'rare', baseHp: 300, baseAtk: 75, skill: '그림자꿰메기', skillDesc: '패시브/스킬: 아군이 피해를 받은 만큼의 30%를 적군에게도 반사한다.', url: 'https://i.postimg.cc/bG85MB6h/0A74B1E4-F2D7-44B0-8AF8-9F9BCBBF91CA.png' },
+      demon_lord: { id: 'demon_lord', name: '마왕', rarity: 'legendary', baseHp: 1400, baseAtk: 780, skill: '심연의 지배자', skillDesc: '적군 전체의 카드를 2턴 동안 봉인 + 패시브 [마왕의 봉인해방] 쓰러질 때 1회 HP 100% 부활.', url: 'https://i.postimg.cc/Jtt29JQn/97E27589-D4B9-45DA-AE83-67686F67952B.png' },
+      witch: { id: 'witch', name: '마녀', rarity: 'rare', baseHp: 250, baseAtk: 220, skill: '마법의 속삭임', skillDesc: '달빛 아래의 마법으로 적에게 1.35배 강력한 피해를 준다.', url: 'https://i.postimg.cc/bsVNqQXP/DD13FB7F-A1ED-4974-8E34-8E7D9C301998.png' },
+      sky_thunder_emperor: { id: 'sky_thunder_emperor', name: '천공의 뇌제', rarity: 'mythic', baseHp: 600, baseAtk: 200, skill: '뇌신의 심판', skillDesc: '랜덤 적 1명 1턴 봉인.', url: '' },
+      party_fairy: { id: 'party_fairy', name: '파티요정', rarity: 'limited', limitedOnly: true, baseHp: 350, baseAtk: 150, skill: '폭죽 팡팡!', skillDesc: '범위 공격, 상대 카드 일괄 200 데미지.', url: '' },
+      uno: { id: 'uno', name: '우노', rarity: 'limited', limitedOnly: true, baseHp: 1500, baseAtk: 200, skill: '우노! 방벽', skillDesc: '모든 공격 방어 3턴 유지.', url: '' }
+    };
+
+    const EVENT_ENEMIES = {
+      dark_remnant: { id: 'dark_remnant', name: '어둠의 잔재', rarity: 'enemy', baseHp: 300, baseAtk: 75, skill: '어둠의 할퀴기', skillDesc: '탄생의 어둠을 따르는 잔재.', url: '' },
+      darkness_of_birth: { id: 'darkness_of_birth', name: '탄생의 어둠', rarity: 'boss', baseHp: 900, baseAtk: 300, skill: '이클립스 락', skillDesc: '아군 전체를 2턴 봉인.', url: '' },
+      flame_king_ruin: { id: 'flame_king_ruin', name: '멸망의 화염왕', rarity: 'boss', baseHp: 700, baseAtk: 200, skill: '지옥의 유성', skillDesc: '아군 전체 250 대미지.', url: '' },
+      cursed_water_lady: { id: 'cursed_water_lady', name: '저주받은 물의 여인', rarity: 'boss', baseHp: 1000, baseAtk: 0, skill: '사라지지 않는 물길', skillDesc: '힐 +250, 대미지 125.', url: '' },
+      cursed_flower_spirit: { id: 'cursed_flower_spirit', name: '풀꽃속에 저주받은 정령', rarity: 'boss', baseHp: 850, baseAtk: 300, skill: '저주의 꽃가루', skillDesc: '아군 전체 1턴 봉인.', url: '' }
+    };
+
+    const BOSS_IDS = ['flame_king_ruin', 'cursed_water_lady', 'cursed_flower_spirit'];
+
+    let users = {};
+    let codes = { CHRONICLE: { coins: 5000, cardId: null } };
+    let customImgs = {};
+    let customChars = {};
+    let customMonsters = {};
+    let customStages = [];
+    let eventCurrency = null;
+    let soloPoolIds = [];
+    let currentStoryMap = 1;
+    let tempImgData = { char: '', monster: '', currency: '' };
+    let gachaTab = 'high';
+    let stagePickedMonsters = [];
+    let adminDeckState = ['uno', 'party_fairy', 'demon_lord', 'phoenix', 'nephalem', 'mage_evo', 'swordsman_evo'];
+
+    try { users = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || '{}'); } catch (_) {}
+    try { codes = { ...codes, ...JSON.parse(localStorage.getItem(STORAGE_CODES_KEY) || '{}') }; } catch (_) {}
+    try { customChars = JSON.parse(localStorage.getItem(STORAGE_CUSTOM_CHARS_KEY) || '{}'); Object.assign(CARDS_DB, customChars); } catch (_) {}
+    try { customMonsters = JSON.parse(localStorage.getItem(STORAGE_CUSTOM_MONS_KEY) || '{}'); Object.assign(EVENT_ENEMIES, customMonsters); } catch (_) {}
+    try { customStages = JSON.parse(localStorage.getItem(STORAGE_STAGES_KEY) || '[]'); } catch (_) {}
+    try { eventCurrency = JSON.parse(localStorage.getItem(STORAGE_EV_CURR_KEY) || 'null'); } catch (_) {}
+    try { soloPoolIds = JSON.parse(localStorage.getItem(STORAGE_SOLO_POOL_KEY) || '[]'); } catch (_) {}
+    try {
+      const savedDeck = JSON.parse(localStorage.getItem(STORAGE_ADMIN_DECK_KEY) || 'null');
+      if (Array.isArray(savedDeck) && savedDeck.length) adminDeckState = savedDeck;
+    } catch (_) {}
+
+    let authMode = 'login';
+    let selectedStartClass = 'swordsman';
+    let currentUserId = null;
+    let battleState = null;
+    let lastGachaCount = 1;
+
+    function makeAdminAccount() {
+      const cards = {};
+      Object.keys(CARDS_DB).forEach((id) => { cards[id] = MAX_LV; });
+      const adminCleared = (() => {
+        try { return JSON.parse(localStorage.getItem('dfc_admin_cleared_v1') || '[]'); } catch (_) { return []; }
+      })();
+      return { pw: '건욱천재', isAdmin: true, coins: 5000000000, eventCoins: 999999, cards, deck: [...adminDeckState], usedCodes: [], clearedStages: adminCleared };
+    }
+
+    function saveAll() {
+      const entries = [
+        [STORAGE_USERS_KEY, users],
+        [STORAGE_CODES_KEY, codes],
+        [STORAGE_CUSTOM_CHARS_KEY, customChars],
+        [STORAGE_CUSTOM_MONS_KEY, customMonsters],
+        [STORAGE_STAGES_KEY, customStages],
+        [STORAGE_EV_CURR_KEY, eventCurrency],
+        [STORAGE_SOLO_POOL_KEY, soloPoolIds],
+        [STORAGE_ADMIN_DECK_KEY, adminDeckState]
+      ];
+      for (const [k, v] of entries) {
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+        } catch (err) {
+          console.error('localStorage 저장 실패:', k, err);
+          showToast('⚠️ 데이터 저장 용량 한계! 일부 항목이 저장되지 않았을 수 있습니다.');
+        }
+      }
+    }
+
+    function getUser() {
+      if (!currentUserId) return null;
+      return currentUserId === 'gxnwk' ? makeAdminAccount() : (users[currentUserId] || null);
+    }
+
+    function updateUser(fn) {
+      const u = getUser();
+      if (!u) return;
+      const cloned = JSON.parse(JSON.stringify(u));
+      if (!Array.isArray(cloned.clearedStages)) cloned.clearedStages = [];
+      fn(cloned);
+      if (currentUserId === 'gxnwk') {
+        adminDeckState = cloned.deck || [];
+        try { localStorage.setItem('dfc_admin_cleared_v1', JSON.stringify(cloned.clearedStages || [])); } catch (_) {}
+        saveAll();
+      } else {
+        users[currentUserId] = cloned;
+        saveAll();
+      }
+      refreshHud();
+    }
+
+    function getCardData(id) { return CARDS_DB[id] || EVENT_ENEMIES[id]; }
+    function getCardImg(id) {
+      if (customImgs[id]) return customImgs[id];
+      const d = getCardData(id);
+      if (d && d.url) return d.url;
+      return `https://placehold.co/400x600/141422/ffe699?text=${encodeURIComponent(d ? d.name : 'CARD')}`;
+    }
+
+    function calcStats(id, lv) {
+      const b = getCardData(id);
+      const m = 1 + (lv - 1) * 0.12;
+      return { hp: Math.round(b.baseHp * m), atk: Math.round(b.baseAtk * m), heal: Math.round(b.baseHp * m) };
+    }
+
+    function calcLevelUpCost(rarity, lv) {
+      const base = { rare: 200, hero: 400, mythic: 800, legendary: 1500, limited: 1200 }[rarity] || 300;
+      return Math.round(base * Math.pow(1.18, lv - 1));
+    }
+
+    function rarityRank(rarity) {
+      return { rare: 1, hero: 2, mythic: 3, legendary: 4, limited: 5 }[rarity] || 1;
+    }
+
+    function triggerRarityEffects(rarity) {
+      const flash = document.getElementById('flashOverlay');
+      const colors = { rare: 'rgba(34,197,94,0.35)', hero: 'rgba(168,85,247,0.45)', mythic: 'rgba(239,68,68,0.58)', legendary: 'rgba(245,158,11,0.72)', limited: 'rgba(244,114,182,0.72)' };
+      if (flash) {
+        flash.style.background = colors[rarity] || colors.rare;
+        flash.style.opacity = '1';
+        setTimeout(() => { flash.style.opacity = '0'; }, 300);
+      }
+      if (rarity === 'hero' || rarity === 'mythic' || rarity === 'legendary' || rarity === 'limited') {
+        document.body.classList.remove('screen-shake');
+        void document.body.offsetWidth;
+        document.body.classList.add('screen-shake');
+        setTimeout(() => document.body.classList.remove('screen-shake'), 900);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function renderTitleBanners() {
+      const url = customImgs.title_banner;
+      const html = url
+        ? `<img src="${url}" alt="다크판타지 - 혼돈의 연대기" />`
+        : `<div style="padding:26px 12px; color:var(--gold-bright); font-weight:800; font-size:15px;">⚔️ 다크판타지 - 혼돈의 연대기</div>`;
+      document.getElementById('authTitleBanner').innerHTML = html;
+      document.getElementById('lobbyTitleBanner').innerHTML = html;
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('modeLoginBtn').className = mode === 'login' ? 'btn-gold' : 'btn-ghost';
+      document.getElementById('modeSignupBtn').className = mode === 'signup' ? 'btn-gold' : 'btn-ghost';
+      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? '로그인' : '회원가입';
+      document.getElementById('authClassField').classList.toggle('hidden', mode !== 'signup');
+      document.getElementById('authMsg').textContent = '';
+    }
+
+    function selectStartClass(cls) {
+      selectedStartClass = cls === 'mage' ? 'mage' : 'swordsman';
+      document.getElementById('pickClassSwordsman').className = selectedStartClass === 'swordsman' ? 'btn-gold' : 'btn-ghost';
+      document.getElementById('pickClassMage').className = selectedStartClass === 'mage' ? 'btn-gold' : 'btn-ghost';
+    }
+
+    function submitAuth() {
+      const id = (document.getElementById('authId').value || '').trim();
+      const pw = (document.getElementById('authPw').value || '').trim();
+      const msg = document.getElementById('authMsg');
+      if (!id || !pw) { msg.textContent = '아이디와 비밀번호를 입력하세요.'; return; }
+
+      if (authMode === 'login') {
+        if (id === 'gxnwk' && pw === '건욱천재') { currentUserId = 'gxnwk'; enterGame(); return; }
+        const u = users[id];
+        if (!u || u.pw !== pw) { msg.textContent = '아이디 또는 비밀번호가 일치하지 않습니다.'; return; }
+        currentUserId = id;
+        enterGame();
+      } else {
+        if (id === 'gxnwk' || users[id]) { msg.textContent = '이미 존재하는 아이디입니다.'; return; }
+        users[id] = { pw, isAdmin: false, coins: 3000, eventCoins: 0, cards: { [selectedStartClass]: 1, angel: 1, demon: 1 }, deck: [selectedStartClass, 'angel', 'demon'], usedCodes: [], clearedStages: [] };
+        saveAll();
+        currentUserId = id;
+        showToast('회원가입 완료! 3,000 코인 지급!');
+        enterGame();
+      }
+    }
+
+    function logout() {
+      currentUserId = null;
+      battleState = null;
+      document.querySelectorAll('main.container').forEach((el) => el.classList.add('hidden'));
+      document.getElementById('authScreen').classList.remove('hidden');
+      refreshHud();
+    }
+
+    function enterGame() {
+      document.getElementById('authScreen').classList.add('hidden');
+      refreshHud();
+      goScreen('lobby');
+    }
+
+    function refreshHud() {
+      const u = getUser();
+      const isAdmin = !!(u && u.isAdmin);
+      document.getElementById('hudUser').textContent = u ? (isAdmin ? `👑 ${currentUserId}` : currentUserId) : '게스트';
+      document.getElementById('hudCoins').textContent = `${(u ? u.coins : 0).toLocaleString()} 코인`;
+      const evPill = document.getElementById('hudEventCurrency');
+      if (evPill) {
+        if (u && eventCurrency) {
+          evPill.classList.remove('hidden');
+          evPill.innerHTML = `${eventCurrency.img ? `<img src="${eventCurrency.img}" style="width:14px;height:14px;object-fit:contain;border-radius:4px;"/>` : '💎'} ${eventCurrency.name}: ${(u.eventCoins || 0).toLocaleString()}`;
+        } else evPill.classList.add('hidden');
+      }
+      document.getElementById('btnHeaderImg').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnLogout').classList.toggle('hidden', !u);
+      document.getElementById('btnAdminCodeMenu').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnAdminCharMenu').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnAdminMonsterMenu').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnAdminStageMenu').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnAdminCurrencyMenu').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnAdminSoloMenu').classList.toggle('hidden', !isAdmin);
+    }
+
+    function goScreen(name) {
+      if (!getUser()) return;
+      document.querySelectorAll('main.container').forEach((el) => el.classList.add('hidden'));
+      document.getElementById(name + 'Screen').classList.remove('hidden');
+      if (name === 'lobby') renderLobby();
+      if (name === 'gacha') setGachaTab(gachaTab);
+      if (name === 'levelup') renderLevelup();
+      if (name === 'fusion') renderFusion();
+      if (name === 'deck') renderDeck();
+      if (name === 'boss') renderBossSelect();
+      if (name === 'event') renderEventPreview();
+      if (name === 'friendly') {
+        const b = document.getElementById('friendlyRoomBadge');
+        if (b && !b.dataset.room) b.classList.add('hidden');
+      }
+      if (name === 'story') renderStoryStages();
+      if (name === 'collection') renderCollection();
+      if (name === 'adminCode') renderAdminCodes();
+      if (name === 'adminChar') { updateCharTargetOptions(); renderCustomCharList(); }
+      if (name === 'adminMonster') { updateMonsterTargetOptions(); renderCustomMonsterList(); }
+      if (name === 'adminStage') renderAdminStageForm();
+      if (name === 'adminCurrency') renderEventCurrencyAdmin();
+      if (name === 'adminSolo') renderAdminSoloPool();
+    }
+
+    function createCardElement(id, lv = 1, extra = '') {
+      const c = getCardData(id);
+      const st = calcStats(id, lv);
+      const el = document.createElement('div');
+      el.className = `game-card rarity-${c.rarity}`;
+      el.innerHTML = `
+        <div class="card-art-wrap" onclick="inspectCard('${id}', ${lv})">
+          <img src="${getCardImg(id)}" alt="${c.name}" />
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+          <strong style="font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.name}</strong>
+          <span class="badge ${c.rarity}">${c.rarity}</span>
+        </div>
+        <div style="font-size:10px; color:var(--text-muted);">Lv.${lv} · HP ${st.hp} · ATK ${st.atk}</div>
+        ${extra}
+      `;
+      return el;
+    }
+
+    function renderLobby() {
+      const u = getUser();
+      if (!u) return;
+      document.getElementById('lobbySub').textContent = `보유 카드 ${Object.keys(u.cards).length}종 · 덱 ${u.deck.length}/7 · 코인 ${u.coins.toLocaleString()}`;
+      const grid = document.getElementById('lobbyShowcase');
+      grid.innerHTML = '';
+      ['uno', 'party_fairy', 'demon_lord', 'nephalem'].forEach((id) => {
+        if (CARDS_DB[id]) grid.appendChild(createCardElement(id, u.cards[id] || 1));
+      });
+    }
+
+    function setGachaTab(tab) {
+      gachaTab = tab === 'solo' ? 'solo' : 'high';
+      const isSolo = gachaTab === 'solo';
+      document.getElementById('tabGachaHigh').className = !isSolo ? 'btn-gold' : 'btn-ghost';
+      document.getElementById('tabGachaSolo').className = isSolo ? 'btn-limited' : 'btn-ghost';
+
+      const validSolo = soloPoolIds.filter((cid) => !!CARDS_DB[cid]);
+      if (isSolo && validSolo.length === 1) {
+        const onlyCard = CARDS_DB[validSolo[0]];
+        document.getElementById('gachaTitle').textContent = `🌟 ${onlyCard.name} 픽업 확률 UP!`;
+        document.getElementById('gachaDesc').textContent = `단독 픽업 적용 중! [${onlyCard.name}] 등장 확률 50% (나머지 50%는 일반 풀에서 등장)`;
+      } else if (isSolo && validSolo.length > 1) {
+        document.getElementById('gachaTitle').textContent = `🌟 단독뽑기 픽업 확률 UP (${validSolo.length}종)`;
+        document.getElementById('gachaDesc').textContent = `픽업(${validSolo.map((id) => CARDS_DB[id].name).join(', ')}) 확률 50% / 일반 풀 50%`;
+      } else {
+        document.getElementById('gachaTitle').textContent = isSolo ? '🌟 단독뽑기 (신캐 확률 UP!)' : '심연의 고급뽑기';
+        document.getElementById('gachaDesc').textContent = isSolo
+          ? '신규/커스텀 캐릭터 확률 대폭 상승! (전설 2% · 신화 10% · 영웅 38% · 레어 50%)'
+          : '레어 72% · 영웅 23% · 신화 4.5% · 전설 0.5%';
+      }
+
+      const soloUnit = eventCurrency ? `${eventCurrency.cost || 10} ${eventCurrency.name}` : '2,000 코인';
+      document.getElementById('gachaBannerPill').textContent = isSolo ? `단독뽑기 · 1회 ${soloUnit}` : '고급뽑기 · 1회 1,000 코인';
+      const c1 = isSolo ? (eventCurrency ? `${eventCurrency.cost || 10} ${eventCurrency.name}` : '2,000 코인') : '1,000 코인';
+      const c10 = isSolo ? (eventCurrency ? `${(eventCurrency.cost || 10) * 10} ${eventCurrency.name}` : '20,000 코인') : '10,000 코인';
+      const c50 = isSolo ? (eventCurrency ? `${(eventCurrency.cost || 10) * 50} ${eventCurrency.name}` : '100,000 코인') : '50,000 코인';
+      document.getElementById('gachaBtnBar').innerHTML = `
+        <button class="gacha-summon-btn ${isSolo ? 'btn-limited' : 'btn-gold'}" onclick="startGachaSummon(1)"><span>✨ 1개 뽑기</span><span class="cost">${c1}</span></button>
+        <button class="gacha-summon-btn btn-ten" onclick="startGachaSummon(10)"><span>🔥 10개 뽑기</span><span class="cost">${c10}</span></button>
+        <button class="gacha-summon-btn btn-fifty" onclick="startGachaSummon(50)"><span>👑 50개 뽑기</span><span class="cost">${c50}</span></button>
+      `;
+    }
+
+    function rollGachaRarity() {
+      const r = Math.random() * 100;
+      if (gachaTab === 'solo') {
+        if (r < 2.0) return 'legendary';
+        if (r < 12.0) return 'mythic';
+        if (r < 50.0) return 'hero';
+        return 'rare';
+      }
+      if (r < 0.5) return 'legendary';
+      if (r < 5.0) return 'mythic';
+      if (r < 28.0) return 'hero';
+      return 'rare';
+    }
+
+    function startGachaSummon(count = 1) {
+      const u = getUser();
+      const useEv = gachaTab === 'solo' && !!eventCurrency;
+      const totalCost = useEv ? count * (eventCurrency.cost || 10) : count * (gachaTab === 'solo' ? 2000 : 1000);
+      if (!u.isAdmin) {
+        if (useEv && (u.eventCoins || 0) < totalCost) { showToast(`${eventCurrency.name}이(가) 부족합니다.`); return; }
+        if (!useEv && u.coins < totalCost) { showToast(`코인이 부족합니다. (${totalCost.toLocaleString()} 필요)`); return; }
+      }
+      lastGachaCount = count;
+      const results = [];
+      const counts = { limited: 0, legendary: 0, mythic: 0, hero: 0, rare: 0 };
+      let highest = 'rare', refund = 0;
+
+      const validSolo = soloPoolIds.filter((cid) => !!CARDS_DB[cid]);
+
+      for (let i = 0; i < count; i++) {
+        let id;
+        // 픽업 캐릭터는 50% 확률로 확률 UP, 나머지 50%는 일반 풀에서 등장
+        if (gachaTab === 'solo' && validSolo.length > 0 && Math.random() < 0.5) {
+          id = validSolo[Math.floor(Math.random() * validSolo.length)];
+        } else {
+          const rarity = rollGachaRarity();
+          const pool = Object.keys(CARDS_DB).filter((cid) => {
+            const c = CARDS_DB[cid];
+            return !c.fusionOnly && !c.limitedOnly && !c.isClass && !c.isEvo && c.rarity === rarity;
+          });
+          id = pool[Math.floor(Math.random() * pool.length)] || 'angel';
+        }
+        const realRarity = CARDS_DB[id].rarity;
+        counts[realRarity] = (counts[realRarity] || 0) + 1;
+        if (rarityRank(realRarity) > rarityRank(highest)) highest = realRarity;
+        results.push({ id, rarity: realRarity });
+      }
+
+      updateUser((user) => {
+        if (!user.isAdmin) {
+          if (useEv) user.eventCoins = Math.max(0, (user.eventCoins || 0) - totalCost);
+          else user.coins -= totalCost;
+        }
+        results.forEach((it) => {
+          if (user.cards[it.id]) { refund += 250; user.coins += 250; it.isDup = true; }
+          else { user.cards[it.id] = 1; it.isDup = false; }
+        });
+      });
+
+      const altar = document.getElementById('summonAltar');
+      const inner = document.getElementById('altarCardInner');
+      const single = document.getElementById('altarSingleStage');
+      const multi = document.getElementById('altarMultiStage');
+      const summary = document.getElementById('altarSummaryBar');
+      const stageText = document.getElementById('altarStageText');
+      const rewardText = document.getElementById('altarRewardText');
+      const closeBtn = document.getElementById('btnCloseAltar');
+      const resBtn = document.getElementById('btnResummonAltar');
+
+      inner.classList.remove('flipped');
+      closeBtn.classList.add('hidden');
+      resBtn.classList.add('hidden');
+      summary.classList.add('hidden');
+      multi.classList.add('hidden');
+      single.classList.remove('hidden');
+      rewardText.textContent = '';
+      stageText.textContent = `${count}회 소환진 가동 중...`;
+      altar.classList.remove('hidden');
+
+      document.getElementById('altarFront').innerHTML = `<img src="${getCardImg(results[0].id)}" alt="" />`;
+      setTimeout(() => { stageText.textContent = `${highest.toUpperCase()} 빛기둥 폭발!`; triggerRarityEffects(highest); }, 600);
+      setTimeout(() => {
+        if (count === 1) {
+          inner.classList.add('flipped');
+          const c = CARDS_DB[results[0].id];
+          stageText.textContent = `[${c.rarity.toUpperCase()}] ${c.name} 소환!`;
+          rewardText.textContent = results[0].isDup ? '중복 → 250 코인 환급' : '신규 카드 획득!';
+        } else {
+          single.classList.add('hidden');
+          summary.classList.remove('hidden');
+          summary.innerHTML = `${counts.limited ? `<span class="badge limited">리미티드 ${counts.limited}</span>` : ''}<span class="badge legendary">전설 ${counts.legendary}</span><span class="badge mythic">신화 ${counts.mythic}</span><span class="badge hero">영웅 ${counts.hero}</span><span class="badge rare">레어 ${counts.rare}</span>`;
+          multi.classList.remove('hidden');
+          multi.innerHTML = `<div class="${count === 10 ? 'gacha-grid-10' : 'gacha-grid-50'}">${results.map((it, i) => {
+            const c = CARDS_DB[it.id];
+            return `<div class="gacha-mini-card rarity-${c.rarity}" style="animation-delay:${Math.min(i * 30, 800)}ms"><img src="${getCardImg(c.id)}" /><div style="font-size:10px;font-weight:800;">${c.name}</div></div>`;
+          }).join('')}</div>`;
+          stageText.textContent = `${count}회 소환 완료!`;
+          rewardText.textContent = refund ? `중복 환급: +${refund.toLocaleString()} 코인` : '모두 신규 획득!';
+        }
+        resBtn.textContent = `🔄 다시 뽑기 (${count}개)`;
+        resBtn.classList.remove('hidden');
+        closeBtn.classList.remove('hidden');
+      }, 1150);
+    }
+
+    function resummonLastGacha() { startGachaSummon(lastGachaCount); }
+    function closeSummonAltar() { document.getElementById('summonAltar').classList.add('hidden'); }
+
+    function renderLevelup() {
+      const u = getUser();
+      const grid = document.getElementById('levelupGrid');
+      grid.innerHTML = '';
+      Object.keys(u.cards).forEach((id) => {
+        const lv = u.cards[id];
+        const c = CARDS_DB[id];
+        const cost1 = calcLevelUpCost(c.rarity, lv);
+        const canEvo = lv >= MAX_LV && !!c.evoTo;
+        const extra = `
+          <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:4px;">
+            ${lv < MAX_LV ? `<button class="btn-gold" style="flex:1; padding:5px; font-size:10px;" onclick="levelUpCard('${id}',1)">+1Lv (${cost1})</button><button class="btn-ghost" style="padding:5px; font-size:10px;" onclick="levelUpCard('${id}',10)">+10Lv</button>` : '<span class="badge legendary">MAX</span>'}
+            ${canEvo ? `<button class="btn-limited" style="width:100%; padding:5px; font-size:11px;" onclick="evolveCard('${id}')">진화 → ${CARDS_DB[c.evoTo].name}</button>` : ''}
+          </div>`;
+        grid.appendChild(createCardElement(id, lv, extra));
+      });
+    }
+
+    function levelUpCard(id, times) {
+      const u = getUser();
+      let lv = u.cards[id] || 1, cost = 0, gain = 0;
+      for (let i = 0; i < times; i++) {
+        if (lv >= MAX_LV) break;
+        const c = calcLevelUpCost(CARDS_DB[id].rarity, lv);
+        if (!u.isAdmin && u.coins < cost + c) break;
+        cost += c; lv++; gain++;
+      }
+      if (!gain) { showToast('코인이 부족하거나 최대 레벨입니다.'); return; }
+      updateUser((user) => { if (!user.isAdmin) user.coins -= cost; user.cards[id] = lv; });
+      renderLevelup();
+    }
+
+    function evolveCard(id) {
+      const c = CARDS_DB[id];
+      if (!c || !c.evoTo) return;
+      updateUser((user) => {
+        user.cards[c.evoTo] = Math.max(user.cards[c.evoTo] || 1, user.cards[id]);
+        delete user.cards[id];
+        user.deck = user.deck.map((d) => (d === id ? c.evoTo : d));
+      });
+      renderLevelup();
+    }
+
+    function renderFusion() {
+      const u = getUser();
+      const ok = (u.cards.angel || 0) >= 20 && (u.cards.demon || 0) >= 20;
+      document.getElementById('fusionStatus').textContent = ok ? '퓨전 조건 충족!' : `조건 미달 (아기천사 Lv.${u.cards.angel || 0} / 아기악마 Lv.${u.cards.demon || 0})`;
+      document.getElementById('btnFusionExec').disabled = !ok;
+    }
+
+    function executeFusion() {
+      const u = getUser();
+      if ((u.cards.angel || 0) < 20 || (u.cards.demon || 0) < 20) return;
+      updateUser((user) => {
+        if (!user.isAdmin) { delete user.cards.angel; delete user.cards.demon; user.deck = user.deck.filter((d) => d !== 'angel' && d !== 'demon'); }
+        user.cards.nephalem = Math.max(user.cards.nephalem || 1, 1);
+      });
+      showToast('🔥 네팔람 퓨전 성공!');
+      renderFusion();
+    }
+
+    function renderDeck() {
+      const u = getUser();
+      document.getElementById('deckCountPill').textContent = `${u.deck.length} / 7`;
+      document.getElementById('deckSlots').innerHTML = u.deck.map((id) => `<span class="pill gold">${CARDS_DB[id].name}</span>`).join('');
+      const pool = document.getElementById('deckPoolGrid');
+      pool.innerHTML = '';
+      Object.keys(u.cards).forEach((id) => {
+        const inDeck = u.deck.includes(id);
+        pool.appendChild(createCardElement(id, u.cards[id], `<button class="${inDeck ? 'btn-danger' : 'btn-gold'}" style="width:100%;padding:6px;font-size:11px;" onclick="toggleDeckCard('${id}')">${inDeck ? '편성 해제' : '덱에 추가'}</button>`));
+      });
+    }
+
+    function toggleDeckCard(id) {
+      const u = getUser();
+      if (u.deck.includes(id)) updateUser((user) => { user.deck = user.deck.filter((d) => d !== id); });
+      else {
+        if (u.deck.length >= 7) { showToast('최대 7장까지 편성 가능합니다.'); return; }
+        updateUser((user) => { user.deck.push(id); });
+      }
+      renderDeck();
+    }
+
+    function makeCombatant(id, lv = 1) {
+      const data = getCardData(id);
+      const st = calcStats(id, lv);
+      return { id, name: data.name, lv, maxHp: st.hp, hp: st.hp, atk: st.atk, heal: st.heal, buffAtk: 1, sealTurns: 0, frozenTurns: 0, shieldTurns: 0, revived: false, acted: false };
+    }
+
+    function isInstantSkill(id) {
+      return ['angel', 'demon', 'phoenix', 'archer', 'party_fairy', 'uno', 'demon_lord', 'sky_thunder_emperor'].includes(id);
+    }
+
+    function pushLog(msg) {
+      if (!battleState) return;
+      battleState.logs.unshift(msg);
+      if (battleState.logs.length > 40) battleState.logs.pop();
+    }
+
+    function replaceDefeated(field, reserve) {
+      for (let i = 0; i < field.length; i++) {
+        if (field[i].hp <= 0 && reserve.length > 0) {
+          const next = reserve.shift();
+          pushLog(`🔄 예비 카드 [${next.name}] 합류!`);
+          field[i] = next;
+        }
+      }
+    }
+
+    function startMatchmaking(mode = 'normal') {
+      const u = getUser();
+      if (!u || u.deck.length < 3) { showToast('덱에 최소 3장을 편성하세요.'); return; }
+      const myQ = u.deck.map((id) => makeCombatant(id, u.cards[id] || 1));
+      let eQ = [];
+      if (mode === 'event') {
+        eQ = [makeCombatant('dark_remnant', 1), makeCombatant('dark_remnant', 1), makeCombatant('darkness_of_birth', 1)];
+      } else {
+        const pool = Object.keys(CARDS_DB).filter((id) => !CARDS_DB[id].fusionOnly);
+        const maxLv = Math.max(1, ...u.deck.map((id) => u.cards[id] || 1));
+        for (let i = 0; i < Math.min(7, u.deck.length); i++) {
+          eQ.push(makeCombatant(pool[Math.floor(Math.random() * pool.length)], maxLv));
+        }
+      }
+      battleState = { mode, turn: 1, ended: false, selectedPlayerIdx: -1, pendingAction: null, playerField: myQ.splice(0, 3), playerReserve: myQ, enemyField: eQ.splice(0, 3), enemyReserve: eQ, logs: ['⚔️ 3:3 배틀 시작!'] };
+      goScreen('battle');
+      document.getElementById('battleLobbyBox').classList.add('hidden');
+      document.getElementById('battleArenaBox').classList.remove('hidden');
+      renderBattle();
+    }
+
+    function startBossBattle(bossId) {
+      const u = getUser();
+      if (!u || u.deck.length < 3) { showToast('덱에 최소 3장을 편성하세요.'); return; }
+      const maxLv = Math.max(1, ...u.deck.map((id) => u.cards[id] || 1));
+      const myQ = u.deck.map((id) => makeCombatant(id, u.cards[id] || 1));
+      battleState = { mode: 'boss', bossLv: maxLv, turn: 1, ended: false, selectedPlayerIdx: -1, pendingAction: null, playerField: myQ.splice(0, 3), playerReserve: myQ, enemyField: [makeCombatant(bossId, maxLv)], enemyReserve: [], logs: [`💀 보스전 시작!`] };
+      goScreen('battle');
+      document.getElementById('battleLobbyBox').classList.add('hidden');
+      document.getElementById('battleArenaBox').classList.remove('hidden');
+      renderBattle();
+    }
+
+    function onClickPlayerCard(idx) {
+      if (!battleState || battleState.ended) return;
+      const u = battleState.playerField[idx];
+      if (!u || u.hp <= 0 || u.acted || u.sealTurns > 0 || u.frozenTurns > 0) return;
+      battleState.selectedPlayerIdx = idx;
+      battleState.pendingAction = null;
+      renderBattle();
+    }
+
+    function selectBattleAction(action) {
+      if (!battleState || battleState.ended || battleState.selectedPlayerIdx < 0) return;
+      const b = battleState;
+      const u = b.playerField[b.selectedPlayerIdx];
+      if (!u || u.hp <= 0 || u.acted) return;
+      if (action === 'skill' && isInstantSkill(u.id)) {
+        executePlayerAction(b.selectedPlayerIdx, 'skill', -1);
+        return;
+      }
+      b.pendingAction = action;
+      renderBattle();
+    }
+
+    function onClickEnemyCard(enemyIdx) {
+      if (!battleState || battleState.ended || battleState.selectedPlayerIdx < 0 || !battleState.pendingAction) return;
+      executePlayerAction(battleState.selectedPlayerIdx, battleState.pendingAction, enemyIdx);
+    }
+
+    function executePlayerAction(playerIdx, action, enemyIdx) {
+      const b = battleState;
+      const u = b.playerField[playerIdx];
+      if (!u || u.hp <= 0 || u.acted) return;
+
+      if (action === 'skill') {
+        if (u.id === 'angel') {
+          b.playerField.forEach((a) => { if (a.hp > 0) a.hp = a.maxHp; });
+          pushLog('✨ 아기천사 [천상의 치유] 아군 전체 HP 100% 회복!');
+        } else if (u.id === 'demon') {
+          b.playerField.forEach((a) => { if (a.hp > 0) a.buffAtk = Math.max(a.buffAtk, 1.5); });
+          pushLog('🔥 아기악마 [공격력 +50%] 아군 전체 공격력 증폭!');
+        } else if (u.id === 'phoenix') {
+          b.playerField.forEach((a) => { if (a.hp > 0) a.buffAtk = Math.max(a.buffAtk, 1.8); });
+          pushLog('🔥 피닉스 [불멸의 업화] 아군 전체 공격력 +80% 증폭!');
+        } else if (u.id === 'nephalem') {
+          b.playerField.forEach((a) => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + Math.round(a.maxHp * 0.5)); });
+          const t = b.enemyField[enemyIdx];
+          if (t && t.hp > 0) {
+            const dmg = Math.round(u.atk * u.buffAtk);
+            t.hp -= dmg;
+            pushLog(`⚡ 네팔람 [생명과 파멸] 아군 HP +50% 회복 & ${t.name}에게 ${dmg} 대미지!`);
+          }
+        } else if (u.id === 'frost_witch') {
+          const t = b.enemyField[enemyIdx];
+          if (t && t.hp > 0) {
+            t.frozenTurns = Math.max(t.frozenTurns, 1);
+            const dmg = Math.round(u.atk * u.buffAtk);
+            t.hp -= dmg;
+            pushLog(`❄️ 빙설마녀 [절대영도] ${t.name} 1턴 빙결 & ${dmg} 대미지!`);
+          }
+        } else if (u.id === 'archer') {
+          const healAmt = Math.round(u.maxHp * 0.5);
+          u.hp = Math.min(u.maxHp, u.hp + healAmt);
+          pushLog(`🏹 엘프아처 [엘프의 가호] 스스로 HP +${healAmt} 회복!`);
+        } else if (u.id === 'party_fairy') {
+          b.enemyField.forEach((e) => { if (e.hp > 0) e.hp -= 200; });
+          pushLog('🎆 파티요정 [폭죽 팡팡!] 상대 전체 일괄 200 대미지!');
+        } else if (u.id === 'uno') {
+          b.playerField.forEach((a) => { if (a.hp > 0) a.shieldTurns = 3; });
+          pushLog('🛡️ 우노 [우노! 방벽] 아군 전체 3턴 모든 공격 방어!');
+        } else if (u.id === 'demon_lord') {
+          b.enemyField.forEach((e) => { if (e.hp > 0) e.sealTurns = Math.max(e.sealTurns, 2); });
+          pushLog('👑 마왕 [심연의 지배자] 적군 전체 2턴 봉인!');
+        } else if (u.id === 'sky_thunder_emperor') {
+          const alive = b.enemyField.filter((e) => e.hp > 0);
+          if (alive.length) {
+            const rnd = alive[Math.floor(Math.random() * alive.length)];
+            rnd.sealTurns = Math.max(rnd.sealTurns, 1);
+            const dmg = Math.round(u.atk * u.buffAtk);
+            rnd.hp -= dmg;
+            pushLog(`⚡ 천공의 뇌제 [뇌신의 심판] ${rnd.name} 1턴 봉인 & ${dmg} 대미지!`);
+          }
+        } else {
+          const t = b.enemyField[enemyIdx];
+          if (!t || t.hp <= 0) return;
+          const dmg = Math.round(u.atk * u.buffAtk * 1.35);
+          t.hp -= dmg;
+          pushLog(`✨ ${u.name} 스킬 → ${t.name} (${dmg})`);
+        }
+      } else {
+        const t = b.enemyField[enemyIdx];
+        if (!t || t.hp <= 0) return;
+        const dmg = Math.round(u.atk * u.buffAtk);
+        t.hp -= dmg;
+        pushLog(`⚔️ ${u.name} → ${t.name} (${dmg})`);
+      }
+
+      u.acted = true;
+      b.selectedPlayerIdx = -1;
+      b.pendingAction = null;
+      replaceDefeated(b.enemyField, b.enemyReserve);
+      if (checkBattleEnd()) { renderBattle(); return; }
+      if (!b.playerField.some((a) => a.hp > 0 && !a.acted && a.sealTurns <= 0 && a.frozenTurns <= 0)) endPlayerTurn();
+      else renderBattle();
+    }
+
+    function renderBossSelect() {
+      const grid = document.getElementById('bossSelectGrid');
+      grid.innerHTML = '';
+      const u = getUser();
+      const maxLv = u.deck.length ? Math.max(...u.deck.map((id) => u.cards[id] || 1)) : 1;
+      BOSS_IDS.forEach((id) => grid.appendChild(createCardElement(id, maxLv, `<button class="btn-danger" style="width:100%;margin-top:4px;" onclick="startBossBattle('${id}')">⚔️ 도전하기 (Lv.${maxLv})</button>`)));
+    }
+
+    function renderEventPreview() {
+      const grid = document.getElementById('eventPreviewGrid');
+      grid.innerHTML = '';
+      grid.appendChild(createCardElement('dark_remnant', 1));
+      grid.appendChild(createCardElement('darkness_of_birth', 1));
+      const box = document.getElementById('customEventStageList');
+      if (box) {
+        const list = customStages.filter((s) => s.mode === 'event');
+        box.innerHTML = list.map((s) => `
+          <div style="background:#0a0a12; border:1px solid rgba(244,114,182,0.45); border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div><strong>${s.name}</strong><div style="font-size:11px;color:var(--text-muted);">적 ${s.enemies.length}마리 · 선공: ${s.firstTurn === 'enemy' ? '적' : '플레이어'} · 보상: ${s.rewardCoins}코인</div></div>
+            <button class="btn-limited" onclick="startCustomStage('${s.id}')">도전</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function isStoryStageUnlocked(stage, sortedAllStory) {
+      const u = getUser();
+      const cleared = (u && Array.isArray(u.clearedStages)) ? u.clearedStages : [];
+      const idx = sortedAllStory.findIndex((s) => s.id === stage.id);
+      if (idx <= 0) return true;
+      const prevStage = sortedAllStory[idx - 1];
+      return cleared.includes(prevStage.id);
+    }
+
+    function renderStoryStages() {
+      const tabsEl = document.getElementById('storyMapTabs');
+      const titleEl = document.getElementById('storyMapTitle');
+      const viewport = document.getElementById('storyWorldmapViewport');
+      const canvas = document.getElementById('storyWorldmapCanvas');
+      const box = document.getElementById('storyStageList');
+      if (!box || !canvas || !viewport || !tabsEl) return;
+
+      const u = getUser();
+      const cleared = (u && Array.isArray(u.clearedStages)) ? u.clearedStages : [];
+
+      const storyList = customStages
+        .filter((s) => s.mode === 'story')
+        .sort((a, b) => {
+          const dm = Number(a.mapNum || 1) - Number(b.mapNum || 1);
+          return dm !== 0 ? dm : Number(a.stageNum || 1) - Number(b.stageNum || 1);
+        });
+
+      if (!storyList.length) {
+        tabsEl.innerHTML = '';
+        canvas.innerHTML = '';
+        viewport.style.backgroundImage = '';
+        if (titleEl) titleEl.textContent = '📖 스토리 월드맵';
+        box.innerHTML = '<div style="font-size:13px; color:var(--text-muted); text-align:center;">아직 제작된 스토리 스테이지가 없습니다. 관리자 메뉴에서 만들어 주세요!</div>';
+        return;
+      }
+
+      const mapNums = [...new Set(storyList.map((s) => Number(s.mapNum || 1)))].sort((a, b) => a - b);
+      if (!mapNums.includes(currentStoryMap)) currentStoryMap = mapNums[0];
+
+      tabsEl.innerHTML = mapNums.map((m) => `
+        <button class="${m === currentStoryMap ? 'btn-gold' : 'btn-ghost'}" style="white-space:nowrap;" onclick="selectStoryMap(${m})">
+          🗺️ 맵 ${m}
+        </button>
+      `).join('');
+
+      if (titleEl) titleEl.textContent = `📖 맵 ${currentStoryMap} 월드맵`;
+      const bgKey = `map_bg_${currentStoryMap}`;
+      viewport.style.backgroundImage = customImgs[bgKey]
+        ? `linear-gradient(rgba(10,10,16,0.28), rgba(10,10,16,0.48)), url('${customImgs[bgKey]}')`
+        : '';
+
+      const mapStages = storyList.filter((s) => Number(s.mapNum || 1) === currentStoryMap);
+
+      const spacingX = 148;
+      const width = Math.max(360, mapStages.length * spacingX + 80);
+      canvas.style.width = `${width}px`;
+
+      const coords = mapStages.map((s, idx) => ({
+        s,
+        x: 74 + idx * spacingX,
+        y: idx % 2 === 0 ? 115 : 195
+      }));
+
+      let pathD = '';
+      coords.forEach((p, idx) => {
+        pathD += idx === 0 ? `M ${p.x} ${p.y}` : ` L ${p.x} ${p.y}`;
+      });
+
+      const svgHtml = `
+        <svg class="worldmap-svg" viewBox="0 0 ${width} 300" preserveAspectRatio="none">
+          <path d="${pathD}" fill="none" stroke="rgba(255,230,153,0.75)" stroke-width="6" stroke-dasharray="12 8" stroke-linecap="round" />
+        </svg>
+      `;
+
+      const nodesHtml = coords.map((p) => {
+        const code = `${Number(p.s.mapNum || 1)}-${Number(p.s.stageNum || 1)}`;
+        const isCleared = cleared.includes(p.s.id);
+        const unlocked = isStoryStageUnlocked(p.s, storyList);
+        const cls = isCleared ? 'cleared' : (!unlocked ? 'locked' : '');
+        const label = isCleared ? `✓ ${code}` : (!unlocked ? '🔒' : code);
+        return `
+          <button class="stage-node ${cls}" style="left:${p.x}px; top:${p.y}px;" onclick="startCustomStage('${p.s.id}')">
+            <span class="stage-node-circle">${label}</span>
+            <span class="stage-node-label">${p.s.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      canvas.innerHTML = svgHtml + nodesHtml;
+
+      box.innerHTML = mapStages.map((s) => {
+        const code = `${Number(s.mapNum || 1)}-${Number(s.stageNum || 1)}`;
+        const isCleared = cleared.includes(s.id);
+        const unlocked = isStoryStageUnlocked(s, storyList);
+        return `
+          <div style="background:#0a0a12; border:1px solid ${isCleared ? '#22c55e' : (unlocked ? 'var(--border-gold)' : 'rgba(255,255,255,0.12)')}; border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; opacity:${unlocked ? 1 : 0.6};">
+            <div>
+              <span class="badge ${isCleared ? 'rare' : (unlocked ? 'legendary' : 'common')}">${code}</span>
+              <strong>${s.name}</strong>
+              ${isCleared ? '<span style="font-size:11px; color:#86efac; margin-left:4px;">클리어</span>' : ''}
+              <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">적 ${s.enemies.length}마리 · 선공: ${s.firstTurn === 'enemy' ? '적' : '플레이어'} · 보상: ${s.rewardCoins}코인</div>
+            </div>
+            <button class="${unlocked ? 'btn-gold' : 'btn-ghost'}" ${unlocked ? '' : 'disabled'} onclick="startCustomStage('${s.id}')">${unlocked ? '출전' : '🔒 잠김'}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectStoryMap(m) {
+      currentStoryMap = Number(m || 1);
+      renderStoryStages();
+    }
+
+    function startCustomStage(stageId) {
+      const u = getUser();
+      if (u.deck.length < 3) { showToast('덱에 최소 3장을 편성하세요.'); return; }
+      const st = customStages.find((s) => s.id === stageId);
+      if (!st) return;
+
+      if (st.mode === 'story') {
+        const storyList = customStages
+          .filter((s) => s.mode === 'story')
+          .sort((a, b) => {
+            const dm = Number(a.mapNum || 1) - Number(b.mapNum || 1);
+            return dm !== 0 ? dm : Number(a.stageNum || 1) - Number(b.stageNum || 1);
+          });
+        if (!isStoryStageUnlocked(st, storyList)) {
+          showToast('🔒 이전 스테이지를 먼저 클리어해야 입장할 수 있습니다!');
+          return;
+        }
+      }
+
+      const myQ = u.deck.map((id) => makeCombatant(id, u.cards[id] || 1));
+      const eQ = st.enemies.map((id) => makeCombatant(id, 1));
+      battleState = {
+        mode: 'custom',
+        stage: st,
+        turn: 1,
+        ended: false,
+        selectedPlayerIdx: -1,
+        pendingAction: null,
+        playerField: myQ.splice(0, 3),
+        playerReserve: myQ,
+        enemyField: eQ.splice(0, 3),
+        enemyReserve: eQ,
+        logs: [`🗺️ [${st.name}] 시작! (선공: ${st.firstTurn === 'enemy' ? '적' : '플레이어'})`]
+      };
+      goScreen('battle');
+      document.getElementById('battleLobbyBox').classList.add('hidden');
+      document.getElementById('battleArenaBox').classList.remove('hidden');
+      if (st.firstTurn === 'enemy') endPlayerTurn();
+      else renderBattle();
+    }
+
+    function endPlayerTurn() {
+      const b = battleState;
+      b.playerField.forEach((u) => { if (u.sealTurns > 0) u.sealTurns--; if (u.frozenTurns > 0) u.frozenTurns--; });
+      const hasShadowHunter = b.playerField.some((a) => a.hp > 0 && a.id === 'shadow_hunter');
+
+      b.enemyField.forEach((e) => {
+        if (e.hp <= 0 || e.sealTurns > 0 || e.frozenTurns > 0) {
+          if (e.sealTurns > 0) e.sealTurns--;
+          if (e.frozenTurns > 0) e.frozenTurns--;
+          return;
+        }
+        const t = b.playerField.find((a) => a.hp > 0);
+        if (!t) return;
+        if (t.shieldTurns > 0) {
+          t.shieldTurns--;
+          pushLog(`🛡️ [${t.name}] 방벽으로 방어!`);
+        } else {
+          t.hp -= e.atk;
+          pushLog(`💢 ${e.name} → ${t.name} (${e.atk})`);
+          if (hasShadowHunter && e.atk > 0) {
+            const ref = Math.round(e.atk * 0.3);
+            e.hp -= ref;
+            pushLog(`🪞 그림자 사냥꾼 [그림자꿰메기] 반사 피해 ${ref}!`);
+          }
+          if (t.hp <= 0 && t.id === 'demon_lord' && !t.revived) {
+            t.hp = t.maxHp;
+            t.revived = true;
+            pushLog('👑 마왕 [마왕의 봉인해방] 쓰러짐에서 HP 100%로 부활!');
+          }
+        }
+      });
+      replaceDefeated(b.enemyField, b.enemyReserve);
+      replaceDefeated(b.playerField, b.playerReserve);
+      if (checkBattleEnd()) { renderBattle(); return; }
+      b.turn++;
+      b.playerField.forEach((a) => { a.acted = false; });
+      renderBattle();
+    }
+
+    function checkBattleEnd() {
+      const b = battleState;
+      const eAlive = b.enemyField.some((e) => e.hp > 0) || b.enemyReserve.length > 0;
+      const pAlive = b.playerField.some((a) => a.hp > 0) || b.playerReserve.length > 0;
+      if (!eAlive) {
+        b.ended = true;
+        let desc = '1,000 코인 획득!';
+        if (b.mode === 'custom' && b.stage) {
+          const rc = Number(b.stage.rewardCoins || 0);
+          const re = Number(b.stage.rewardEvent || 0);
+          const card = b.stage.rewardCard || null;
+          updateUser((u) => {
+            u.coins += rc;
+            if (re > 0) u.eventCoins = (u.eventCoins || 0) + re;
+            if (card && CARDS_DB[card]) u.cards[card] = Math.max(u.cards[card] || 1, 1);
+            if (b.stage.mode === 'story' && !u.clearedStages.includes(b.stage.id)) {
+              u.clearedStages.push(b.stage.id);
+            }
+          });
+          desc = `[${b.stage.name}] 클리어! +${rc.toLocaleString()} 코인${re ? ` + ${re} ${eventCurrency?.name || '이벤트화폐'}` : ''}${card && CARDS_DB[card] ? ` + [${CARDS_DB[card].name}]` : ''}`;
+        } else if (b.mode === 'friendly') {
+          desc = `친선전 [${b.roomCode || 'ROOM'}] 승리! (친선전은 보상/약탈이 없습니다.)`;
+        } else if (b.mode === 'event') { updateUser((u) => { u.cards.uno = 1; u.coins += 5000; }); desc = '리미티드 [우노] & 5,000 코인 획득!'; }
+        else if (b.mode === 'boss') { const r = 2500 + (b.bossLv - 1) * 450; updateUser((u) => { u.coins += r; }); desc = `보스전 승리! +${r.toLocaleString()} 코인`; }
+        else { updateUser((u) => { u.coins += 1000; }); }
+        document.getElementById('battleResultTitle').textContent = '🎉 승리!';
+        document.getElementById('battleResultDesc').textContent = desc;
+        document.getElementById('battleResultModal').classList.remove('hidden');
+        return true;
+      }
+      if (!pAlive) {
+        b.ended = true;
+        document.getElementById('battleResultTitle').textContent = '💀 패배...';
+        document.getElementById('battleResultDesc').textContent = '덱을 강화해서 다시 도전해 보세요.';
+        document.getElementById('battleResultModal').classList.remove('hidden');
+        return true;
+      }
+      return false;
+    }
+
+    function finishBattleToLobby() {
+      battleState = null;
+      document.getElementById('battleResultModal').classList.add('hidden');
+      document.getElementById('battleArenaBox').classList.add('hidden');
+      document.getElementById('battleLobbyBox').classList.remove('hidden');
+      goScreen('lobby');
+    }
+
+    function retreatBattle() { finishBattleToLobby(); }
+
+    function renderBattle() {
+      const b = battleState;
+      document.getElementById('battleTurnPill').textContent = `TURN ${b.turn}`;
+      document.getElementById('enemyReserveCount').textContent = b.enemyReserve.length;
+      document.getElementById('playerReserveCount').textContent = b.playerReserve.length;
+      const sel = b.selectedPlayerIdx >= 0 ? b.playerField[b.selectedPlayerIdx] : null;
+      document.getElementById('btnAttackTurn').disabled = !sel;
+      document.getElementById('btnSkillTurn').disabled = !sel;
+      document.getElementById('btnSkillTurn').textContent = sel ? `✨ ${getCardData(sel.id).skill}` : '✨ 스킬 사용';
+      document.getElementById('battleActionHint').textContent = sel ? `[${sel.name}] 선택됨` : '내 카드를 선택하세요.';
+      const draw = (id, list, isEnemy) => {
+        document.getElementById(id).innerHTML = list.map((u, idx) => {
+          const isDead = u.hp <= 0;
+          const buffPct = Math.round(((u.buffAtk || 1) - 1) * 100);
+          const statusChips = [
+            isDead ? '<span class="status-chip dead">💀 사망</span>' : '',
+            !isDead && u.sealTurns > 0 ? `<span class="status-chip seal">🔒 봉인 ${u.sealTurns}턴남음</span>` : '',
+            !isDead && u.frozenTurns > 0 ? `<span class="status-chip freeze">❄️ 빙결 ${u.frozenTurns}턴남음</span>` : '',
+            !isDead && u.shieldTurns > 0 ? `<span class="status-chip shield">🛡️ 방벽 ${u.shieldTurns}턴남음</span>` : '',
+            !isDead && buffPct > 0 ? `<span class="status-chip buff">🔥 공격력 +${buffPct}% UP</span>` : ''
+          ].join('');
+          const stateCls = [
+            `rarity-${getCardData(u.id).rarity}`,
+            isDead ? 'dead' : '',
+            !isDead && u.sealTurns > 0 ? 'sealed' : '',
+            !isDead && u.frozenTurns > 0 ? 'frozen' : '',
+            !isDead && u.shieldTurns > 0 ? 'shielded' : '',
+            !isDead && buffPct > 0 ? 'buffed' : '',
+            !isEnemy && idx === b.selectedPlayerIdx ? 'selected' : '',
+            isEnemy && b.pendingAction && !isDead ? 'targetable' : ''
+          ].filter(Boolean).join(' ');
+          return `
+            <div class="battle-card-slot ${stateCls}" onclick="${isEnemy ? `onClickEnemyCard(${idx})` : `onClickPlayerCard(${idx})`}">
+              <div class="battle-art-wrap"><img src="${getCardImg(u.id)}" /></div>
+              <div style="font-size:11px;font-weight:800;">${u.name}</div>
+              <div class="battle-status-row">${statusChips}</div>
+              <div style="font-size:10px;">HP ${Math.max(0, u.hp)}/${u.maxHp} · ATK ${Math.round(u.atk * (u.buffAtk || 1))}</div>
+              <div class="hp-bar"><div class="hp-fill" style="width:${Math.max(0, Math.min(100, (u.hp / u.maxHp) * 100))}%"></div></div>
+            </div>`;
+        }).join('');
+      };
+      draw('enemyFieldRow', b.enemyField, true);
+      draw('playerFieldRow', b.playerField, false);
+      document.getElementById('battleLog').innerHTML = b.logs.map((l) => `<div>${l}</div>`).join('');
+    }
+
+    function renderCollection() {
+      const u = getUser();
+      const grid = document.getElementById('collectionGrid');
+      grid.innerHTML = '';
+      Object.keys(CARDS_DB).forEach((id) => grid.appendChild(createCardElement(id, u.cards[id] || 1, `<div style="font-size:10px;color:${u.cards[id] ? '#86efac' : 'var(--text-muted)'};">${u.cards[id] ? '보유' : '미보유'}</div>`)));
+    }
+
+    function inspectCard(id, lv) {
+      const c = getCardData(id), st = calcStats(id, lv);
+      document.getElementById('inspectContent').innerHTML = `
+        <img src="${getCardImg(id)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;" />
+        <h3 style="margin:10px 0 4px;color:var(--gold-bright);">${c.name} <span class="badge ${c.rarity}">${c.rarity}</span></h3>
+        <div style="font-size:12px;color:var(--text-muted);">Lv.${lv} · HP ${st.hp} · ATK ${st.atk}</div>
+        <p style="font-size:12px;margin-top:8px;"><strong>${c.skill}:</strong> ${c.skillDesc}</p>`;
+      document.getElementById('inspectModal').classList.remove('hidden');
+    }
+    function closeInspectModal() { document.getElementById('inspectModal').classList.add('hidden'); }
+
+    function renderAdminCodes() {
+      document.getElementById('newCodeCard').innerHTML = '<option value="">카드 없음</option>' + Object.keys(CARDS_DB).map((id) => `<option value="${id}">${CARDS_DB[id].name}</option>`).join('');
+      document.getElementById('adminCodeList').innerHTML = Object.entries(codes).map(([c, info]) => `<div class="pill" style="justify-content:space-between;"><span>${c} · ${info.coins}코인</span><button class="btn-danger" style="padding:3px 8px;font-size:11px;" onclick="deleteAdminCode('${c}')">삭제</button></div>`).join('');
+    }
+    function createAdminCode() {
+      const c = (document.getElementById('newCodeName').value || '').trim().toUpperCase();
+      if (!c) return;
+      codes[c] = { coins: Number(document.getElementById('newCodeCoins').value || 0), cardId: document.getElementById('newCodeCard').value || null };
+      saveAll();
+      renderAdminCodes();
+      showToast(`코드 [${c}] 생성 완료!`);
+    }
+    function deleteAdminCode(c) { delete codes[c]; saveAll(); renderAdminCodes(); }
+    function redeemCode() {
+      const c = (document.getElementById('redeemCodeInput').value || '').trim().toUpperCase();
+      const res = document.getElementById('redeemResult');
+      const u = getUser();
+      if (!codes[c]) { res.textContent = '존재하지 않는 코드입니다.'; return; }
+      if (!u.isAdmin && u.usedCodes.includes(c)) { res.textContent = '이미 사용한 코드입니다.'; return; }
+      const r = codes[c];
+      updateUser((user) => { user.coins += r.coins || 0; if (r.cardId) user.cards[r.cardId] = 1; if (!user.isAdmin) user.usedCodes.push(c); });
+      res.textContent = `지급 완료! +${(r.coins || 0).toLocaleString()} 코인`;
+    }
+
+    function onPickTempImg(kind, input) {
+      const file = input && input.files && input.files[0];
+      if (!file) { tempImgData[kind] = ''; return; }
+      const reader = new FileReader();
+      reader.onload = (e) => { tempImgData[kind] = e.target.result; showToast('고화질 원본 이미지 선택 완료!'); };
+      reader.readAsDataURL(file);
+    }
+
+    function openCustomImageModal() {
+      const storyMapNums = [...new Set(customStages.filter((s) => s.mode === 'story').map((s) => Number(s.mapNum || 1)))].sort((a, b) => a - b);
+      const mapSlots = [1, 2, 3, ...storyMapNums].filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
+      const list = [
+        { key: 'title_banner', name: '🎮 타이틀 사진' },
+        ...mapSlots.map((m) => ({ key: `map_bg_${m}`, name: `🗺️ 맵 ${m} 배경` })),
+        ...Object.keys(CARDS_DB).map((id) => ({ key: id, name: CARDS_DB[id].name })),
+        ...Object.keys(EVENT_ENEMIES).map((id) => ({ key: id, name: EVENT_ENEMIES[id].name + ' (적)' }))
+      ];
+      const keys = Object.keys(customImgs);
+      const totalChars = keys.reduce((acc, k) => acc + (customImgs[k] ? customImgs[k].length : 0), 0);
+      const infoEl = document.getElementById('imgStorageInfo');
+      if (infoEl) {
+        infoEl.textContent = `저장 확인됨: ${keys.length}장 (약 ${formatBytes(totalChars)}) · ${idbReady ? 'IndexedDB 정상 작동' : '저장소 확인 필요'}`;
+      }
+      document.getElementById('customImgList').innerHTML = list.map((it) => `
+        <div style="background:#0b0b12; border:1px solid rgba(255,255,255,0.14); border-radius:10px; padding:8px;">
+          <div style="font-size:11px; font-weight:700; margin-bottom:4px;">${it.name} ${customImgs[it.key] ? '<span style="color:#86efac;">✓ 저장됨</span>' : ''}</div>
+          ${customImgs[it.key] ? `<img src="${customImgs[it.key]}" style="width:100%;height:64px;object-fit:contain;margin-bottom:4px;border-radius:6px;background:#050508;" />` : ''}
+          <input type="file" accept="image/*" style="width:100%;font-size:10px;" onchange="onPickCustomImg('${it.key}', this)" />
+          ${customImgs[it.key] ? `<button class="btn-danger" style="width:100%;margin-top:4px;padding:3px;font-size:10px;" onclick="deleteOneCustomImg('${it.key}')">삭제</button>` : ''}
+        </div>
+      `).join('');
+      document.getElementById('customImgModal').classList.remove('hidden');
+    }
+    function closeCustomImageModal() { document.getElementById('customImgModal').classList.add('hidden'); }
+    function onPickCustomImg(key, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onerror = () => showToast('⚠️ 이미지 파일을 읽을 수 없습니다.');
+      reader.onload = async (e) => {
+        const dataUrl = e.target.result;
+        try {
+          await idbPutImage(key, dataUrl);
+          customImgs[key] = dataUrl;
+          setSyncPill(`💎 IndexedDB 저장됨 (${Object.keys(customImgs).length}장)`, false);
+          renderTitleBanners();
+          openCustomImageModal();
+          showToast('💎 원본 고화질로 IndexedDB에 저장 및 검증 완료!');
+        } catch (err) {
+          console.error(err);
+          setSyncPill('⚠️ 저장 실패', true);
+          showToast('⚠️ 저장 실패: ' + (err.message || '브라우저 저장소를 확인하세요.'));
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+    async function deleteOneCustomImg(key) {
+      try {
+        await idbDeleteImage(key);
+        delete customImgs[key];
+        setSyncPill(`💎 IndexedDB 저장됨 (${Object.keys(customImgs).length}장)`, false);
+        renderTitleBanners();
+        openCustomImageModal();
+        showToast('이미지가 삭제되었습니다.');
+      } catch (err) {
+        showToast('⚠️ 삭제 실패: ' + (err.message || '오류'));
+      }
+    }
+    async function clearAllCustomImages() {
+      try {
+        await idbClearImages();
+        customImgs = {};
+        setSyncPill('💎 IndexedDB 저장됨 (0장)', false);
+        renderTitleBanners();
+        openCustomImageModal();
+        showToast('전체 이미지 초기화 완료');
+      } catch (err) {
+        showToast('⚠️ 초기화 실패: ' + (err.message || '오류'));
+      }
+    }
+
+    function updateCharTargetOptions() {
+      const type = document.getElementById('cCharType').value;
+      const sel = document.getElementById('cCharTarget');
+      if (type === 'buff' || type === 'heal') sel.innerHTML = `<option value="ally_one">아군 한 명</option><option value="ally_two">아군 두 명</option><option value="ally_all">아군 전체</option><option value="self">나만 (자신)</option>`;
+      else sel.innerHTML = `<option value="enemy_all">적군 모두</option><option value="enemy_one_pick">적군 한 명 지목</option><option value="enemy_two_pick">적군 두 명 지목</option><option value="enemy_one_rnd">적군 한 명 랜덤</option><option value="enemy_two_rnd">적군 두 명 랜덤</option>`;
+    }
+
+    async function createCustomCharacter() {
+      const name = (document.getElementById('cCharName').value || '').trim();
+      if (!name) { showToast('캐릭터 이름을 입력하세요.'); return; }
+      const id = 'cc_' + Date.now();
+      const obj = { id, name, rarity: document.getElementById('cCharRarity').value, baseHp: Number(document.getElementById('cCharHp').value || 500), baseAtk: Number(document.getElementById('cCharAtk').value || 200), skill: (document.getElementById('cCharSkillName').value || '커스텀 스킬').trim(), skillDesc: `${document.getElementById('cCharType').value} / ${document.getElementById('cCharTarget').value} (${document.getElementById('cCharValue').value})`, customType: document.getElementById('cCharType').value, customTarget: document.getElementById('cCharTarget').value, customValue: Number(document.getElementById('cCharValue').value || 100), url: '' };
+      customChars[id] = obj; CARDS_DB[id] = obj;
+      if (tempImgData.char) {
+        try {
+          await idbPutImage(id, tempImgData.char);
+          customImgs[id] = tempImgData.char;
+          tempImgData.char = '';
+        } catch (err) {
+          showToast('⚠️ 캐릭터 이미지는 저장되지 않았습니다: ' + (err.message || ''));
+        }
+      }
+      saveAll(); renderCustomCharList(); showToast(`👑 [${name}] 생성 완료!`);
+    }
+    function renderCustomCharList() {
+      document.getElementById('customCharList').innerHTML = Object.values(customChars).map((c) => `<div class="pill" style="justify-content:space-between;"><span>${c.name} (${c.rarity}) · ${c.customType}/${c.customTarget}</span><button class="btn-danger" style="padding:3px 8px;font-size:11px;" onclick="deleteCustomChar('${c.id}')">삭제</button></div>`).join('') || '<div style="font-size:12px;color:var(--text-muted);">생성된 커스텀 캐릭터가 없습니다.</div>';
+    }
+    function deleteCustomChar(id) { delete customChars[id]; delete CARDS_DB[id]; saveAll(); renderCustomCharList(); }
+
+    function updateMonsterTargetOptions() {
+      const type = document.getElementById('cMonType').value;
+      const sel = document.getElementById('cMonTarget');
+      if (type === 'buff' || type === 'heal') sel.innerHTML = `<option value="ally_all">적군(아군) 전체</option><option value="ally_one">적군 한 명</option><option value="self">자신만</option>`;
+      else sel.innerHTML = `<option value="enemy_all">적군 모두</option><option value="enemy_one_pick">적군 한 명 지목</option><option value="enemy_two_pick">적군 두 명 지목</option><option value="enemy_one_rnd">적군 한 명 랜덤</option><option value="enemy_two_rnd">적군 두 명 랜덤</option>`;
+    }
+
+    async function createCustomMonster() {
+      const name = (document.getElementById('cMonName').value || '').trim();
+      if (!name) { showToast('몬스터 이름을 입력하세요.'); return; }
+      const id = 'cm_' + Date.now();
+      const obj = { id, name, rarity: 'enemy', baseHp: Number(document.getElementById('cMonHp').value || 600), baseAtk: Number(document.getElementById('cMonAtk').value || 180), skill: (document.getElementById('cMonSkillName').value || '몬스터 스킬').trim(), skillDesc: `${document.getElementById('cMonType').value} / ${document.getElementById('cMonTarget').value} (${document.getElementById('cMonValue').value})`, customType: document.getElementById('cMonType').value, customTarget: document.getElementById('cMonTarget').value, customValue: Number(document.getElementById('cMonValue').value || 1), url: '' };
+      customMonsters[id] = obj; EVENT_ENEMIES[id] = obj;
+      if (tempImgData.monster) {
+        try {
+          await idbPutImage(id, tempImgData.monster);
+          customImgs[id] = tempImgData.monster;
+          tempImgData.monster = '';
+        } catch (err) {
+          showToast('⚠️ 몬스터 이미지는 저장되지 않았습니다: ' + (err.message || ''));
+        }
+      }
+      saveAll(); renderCustomMonsterList(); showToast(`👹 [${name}] 생성 완료!`);
+    }
+    function renderCustomMonsterList() {
+      document.getElementById('customMonsterList').innerHTML = Object.values(customMonsters).map((m) => `<div class="pill" style="justify-content:space-between;"><span>${m.name} · ${m.customType}/${m.customTarget}</span><button class="btn-danger" style="padding:3px 8px;font-size:11px;" onclick="deleteCustomMonster('${m.id}')">삭제</button></div>`).join('') || '<div style="font-size:12px;color:var(--text-muted);">생성된 커스텀 몬스터가 없습니다.</div>';
+    }
+    function deleteCustomMonster(id) { delete customMonsters[id]; delete EVENT_ENEMIES[id]; saveAll(); renderCustomMonsterList(); }
+
+    function renderAdminStageForm() {
+      document.getElementById('stRewardCard').innerHTML = '<option value="">카드 없음</option>' + Object.keys(CARDS_DB).map((id) => `<option value="${id}">${CARDS_DB[id].name}</option>`).join('');
+      const allEnemies = Object.values(EVENT_ENEMIES);
+      document.getElementById('stMonsterPickGrid').innerHTML = allEnemies.map((m) => `<button type="button" class="btn-ghost" style="font-size:11px;padding:6px;" onclick="addStageMonster('${m.id}')">+ ${m.name}</button>`).join('');
+      renderStagePicked();
+      document.getElementById('adminStageList').innerHTML = customStages.map((s) => {
+        const label = s.mode === 'story' ? `${Number(s.mapNum || 1)}-${Number(s.stageNum || 1)}` : 'EVENT';
+        return `<div class="pill" style="justify-content:space-between;"><span>[${label}] ${s.name} (적 ${s.enemies.length}명)</span><button class="btn-danger" style="padding:3px 8px;font-size:11px;" onclick="deleteCustomStage('${s.id}')">삭제</button></div>`;
+      }).join('');
+    }
+    function addStageMonster(id) {
+      if (stagePickedMonsters.length >= 7) { showToast('최대 7마리까지 편성 가능합니다.'); return; }
+      stagePickedMonsters.push(id); renderStagePicked();
+    }
+    function renderStagePicked() {
+      document.getElementById('stPickedList').textContent = `선택됨 (${stagePickedMonsters.length}/7): ` + stagePickedMonsters.map((id) => EVENT_ENEMIES[id]?.name || id).join(', ');
+    }
+    function createCustomStage() {
+      const name = (document.getElementById('stName').value || '').trim();
+      if (!name) { showToast('스테이지 이름을 입력하세요.'); return; }
+      if (stagePickedMonsters.length < 3) { showToast('적은 최소 3마리 이상 편성해야 합니다.'); return; }
+      const mapNum = Math.max(1, Number(document.getElementById('stMapNum').value || 1));
+      const stageNum = Math.max(1, Number(document.getElementById('stStageNum').value || 1));
+      customStages.push({
+        id: 'st_' + Date.now(),
+        mapNum,
+        stageNum,
+        name,
+        mode: document.getElementById('stMode').value,
+        firstTurn: document.getElementById('stFirstTurn').value,
+        rewardCoins: Number(document.getElementById('stRewardCoins').value || 0),
+        rewardEvent: Number(document.getElementById('stRewardEvent').value || 0),
+        rewardCard: document.getElementById('stRewardCard').value || null,
+        enemies: [...stagePickedMonsters]
+      });
+      stagePickedMonsters = [];
+      saveAll(); renderAdminStageForm(); showToast(`🗺️ [${mapNum}-${stageNum}] ${name} 저장 완료!`);
+    }
+    function deleteCustomStage(id) { customStages = customStages.filter((s) => s.id !== id); saveAll(); renderAdminStageForm(); }
+
+    function renderAdminSoloPool() {
+      const grid = document.getElementById('soloPoolGrid');
+      if (!grid) return;
+      grid.innerHTML = Object.values(CARDS_DB).map((c) => {
+        const checked = soloPoolIds.includes(c.id);
+        return `
+          <label style="background:#0a0a12; border:1px solid ${checked ? '#fde047' : 'rgba(255,255,255,0.16)'}; border-radius:10px; padding:8px; display:flex; align-items:center; gap:6px; cursor:pointer; font-size:12px;">
+            <input type="checkbox" class="solo-pool-check" value="${c.id}" ${checked ? 'checked' : ''} />
+            <span>${c.name} <span class="badge ${c.rarity}" style="font-size:8px;">${c.rarity}</span></span>
+          </label>
+        `;
+      }).join('');
+    }
+    function clearSoloPool() {
+      soloPoolIds = [];
+      saveAll();
+      renderAdminSoloPool();
+      showToast('단독뽑기 픽업이 초기화되었습니다. (전체 풀 적용)');
+    }
+    function saveSoloPool() {
+      soloPoolIds = [...document.querySelectorAll('.solo-pool-check:checked')].map((el) => el.value);
+      saveAll();
+      if (soloPoolIds.length === 1 && CARDS_DB[soloPoolIds[0]]) {
+        showToast(`🌟 [${CARDS_DB[soloPoolIds[0]].name}] 픽업 확률 50% 설정 완료!`);
+      } else {
+        showToast(`🌟 단독뽑기 픽업 ${soloPoolIds.length}종 저장 완료! (확률 50%)`);
+      }
+    }
+
+    function saveEventCurrency() {
+      const name = (document.getElementById('evCurrName').value || '').trim();
+      if (!name) { showToast('이벤트 화폐 이름을 입력하세요.'); return; }
+      eventCurrency = { name, cost: Number(document.getElementById('evCurrCost').value || 10), img: tempImgData.currency || (eventCurrency ? eventCurrency.img : '') };
+      tempImgData.currency = '';
+      saveAll(); refreshHud(); renderEventCurrencyAdmin(); showToast('💎 이벤트 화폐 저장 완료!');
+    }
+    function deleteEventCurrency() { eventCurrency = null; saveAll(); refreshHud(); renderEventCurrencyAdmin(); showToast('이벤트 화폐가 삭제되었습니다.'); }
+    function renderEventCurrencyAdmin() {
+      const el = document.getElementById('evCurrPreview');
+      if (!eventCurrency) { el.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">현재 설정된 이벤트 화폐가 없습니다.</div>'; return; }
+      el.innerHTML = `<div class="pill gold" style="font-size:14px;">${eventCurrency.img ? `<img src="${eventCurrency.img}" style="width:20px;height:20px;object-fit:contain;"/>` : '💎'} ${eventCurrency.name} (단독뽑기 1회: ${eventCurrency.cost})</div>`;
+    }
+
+    function createFriendlyRoomLocal() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      const badge = document.getElementById('friendlyRoomBadge');
+      if (badge) {
+        badge.dataset.room = code;
+        badge.textContent = `방 번호: ${code} (입력란에 넣고 시작하세요!)`;
+        badge.classList.remove('hidden');
+      }
+      const input = document.getElementById('friendlyJoinInput');
+      if (input) input.value = code;
+      showToast(`🤝 친선전 방 [${code}] 생성 완료!`);
+    }
+
+    function joinFriendlyRoomLocal() {
+      const u = getUser();
+      if (!u || u.deck.length < 3) { showToast('덱에 최소 3장을 편성하세요.'); return; }
+      const code = (document.getElementById('friendlyJoinInput').value || '').trim().toUpperCase();
+      if (!/^[A-Z0-9]{6}$/.test(code)) { showToast('6자리 방 번호를 입력하세요.'); return; }
+      const myQ = u.deck.map((id) => makeCombatant(id, u.cards[id] || 1));
+      const pool = Object.keys(CARDS_DB).filter((id) => !CARDS_DB[id].fusionOnly);
+      const maxLv = Math.max(1, ...u.deck.map((id) => u.cards[id] || 1));
+      const eQ = [];
+      for (let i = 0; i < Math.min(7, u.deck.length); i++) {
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        eQ.push(makeCombatant(pick, maxLv));
+      }
+      battleState = {
+        mode: 'friendly',
+        roomCode: code,
+        turn: 1,
+        ended: false,
+        selectedPlayerIdx: -1,
+        pendingAction: null,
+        playerField: myQ.splice(0, 3),
+        playerReserve: myQ,
+        enemyField: eQ.splice(0, 3),
+        enemyReserve: eQ,
+        logs: [`🤝 친선전 방 [${code}] 입장! (보상·약탈 없음)`]
+      };
+      goScreen('battle');
+      document.getElementById('battleLobbyBox').classList.add('hidden');
+      document.getElementById('battleArenaBox').classList.remove('hidden');
+      renderBattle();
+    }
+
+    renderTitleBanners();
+    setAuthMode('login');
+    initImagesFromIDB();
+  </script>
+</body>
+</html>
